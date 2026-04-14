@@ -1,0 +1,2350 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Planella — Smart budget planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --rose: #C98791;
+      --mauve: #B8A5C9;
+      --sage: #AFC7B5;
+      --cream: #F7F2EC;
+      --porcelain: #FCFAF7;
+      --text: #3A312D;
+      --line: #E8DED6;
+      --warn: #D89A7A;
+      --neutral: #CDBFAF;
+      --panel: #F2ECE6;
+      --shadow: 0 10px 30px rgba(58,49,45,0.06);
+      --radius-lg: 22px;
+      --max: 1380px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: linear-gradient(180deg, #f8f2ec 0%, #f6efe8 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+
+    .app {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      background: rgba(247,242,236,0.82);
+      border: 1px solid rgba(232,222,214,0.75);
+      box-shadow: var(--shadow);
+      border-radius: 28px;
+      padding: 18px 20px;
+      display: grid;
+      grid-template-columns: 1.2fr auto auto;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-family: 'Yeseva One', serif;
+      font-size: 2.9rem;
+      line-height: 0.95;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 3px;
+      justify-content: center;
+    }
+
+    .brand-mark {
+      color: var(--rose);
+      font-size: 1em;
+      line-height: 1;
+    }
+
+    .brand p, .muted { margin: 6px 0 0; color: rgba(58,49,45,0.7); font-size: 0.92rem; }
+
+    .brand-subtitle {
+      margin: 10px 0 0;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.17em;
+      color: rgba(58,49,45,0.62);
+      white-space: nowrap;
+      line-height: 1.2;
+      text-align: center;
+      align-self: center;
+    }
+
+    .month-nav, .top-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .pill, .tab, .chip, .icon-btn {
+      border: 1px solid var(--line);
+      background: var(--porcelain);
+      border-radius: 999px;
+      padding: 10px 14px;
+      transition: 0.2s ease;
+    }
+
+    .tab:hover, .chip:hover, .icon-btn:hover, .btn.secondary:hover, .btn.ghost:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(58,49,45,0.06);
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      display: inline-grid;
+      place-items: center;
+      padding: 0;
+    }
+
+    .pill strong { font-weight: 600; }
+
+    .top-meta .pill {
+      padding: 8px 12px;
+      font-size: 0.82rem;
+    }
+
+    .top-meta .pill strong {
+      font-size: 0.82rem;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .tab {
+      padding: 11px 16px;
+      background: rgba(252,250,247,0.9);
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 0.73rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .tab.active {
+      background: var(--rose);
+      color: white;
+      border-color: transparent;
+      box-shadow: 0 10px 24px rgba(201,135,145,0.24);
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-family: 'Yeseva One', serif;
+      font-size: 1.55rem;
+      font-weight: 600;
+      line-height: 1.05;
+    }
+
+    .section-title p { margin: 6px 0 0; color: rgba(58,49,45,0.7); }
+
+    .btn {
+      border: 1px solid transparent;
+      background: var(--rose);
+      color: white;
+      padding: 12px 16px;
+      border-radius: 999px;
+      font-weight: 600;
+      box-shadow: 0 10px 24px rgba(201,135,145,0.22);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn.secondary {
+      background: var(--porcelain);
+      color: var(--text);
+      border-color: var(--line);
+      box-shadow: none;
+    }
+
+    .btn.ghost {
+      background: transparent;
+      border-color: var(--line);
+      color: var(--text);
+      box-shadow: none;
+    }
+
+    .grid-4, .grid-3, .grid-2 {
+      display: grid;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .card {
+      background: var(--porcelain);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      transition: box-shadow 0.18s ease, transform 0.18s ease;
+    }
+
+    .card:hover {
+      box-shadow: 0 14px 34px rgba(58,49,45,0.08);
+    }
+
+    .stat-label {
+      color: rgba(58,49,45,0.7);
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+    }
+
+    .stat-value {
+      font-size: 1.78rem;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .stat-value .currency-inline {
+      font-size: 0.68em;
+      font-weight: 600;
+      opacity: 0.7;
+      margin-left: 4px;
+      letter-spacing: 0.02em;
+    }
+
+    .stat-help {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      color: rgba(58,49,45,0.68);
+    }
+
+    .accent-rose { border-top: 4px solid var(--rose); }
+    .accent-sage { border-top: 4px solid var(--sage); }
+    .accent-mauve { border-top: 4px solid var(--mauve); }
+    .accent-warn { border-top: 4px solid var(--warn); }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .stack { display: grid; gap: 16px; }
+
+    .card h3 {
+      margin: 0 0 14px;
+      font-size: 1rem;
+    }
+
+    .insights, .summary-list, .calendar-grid, .settings-list { display: grid; gap: 10px; }
+
+    .insight-item, .summary-item, .row-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(255,255,255,0.42);
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-top: 5px;
+      background: var(--rose);
+      flex: 0 0 auto;
+    }
+
+    .dot.sage { background: var(--sage); }
+    .dot.mauve { background: var(--mauve); }
+    .dot.warn { background: var(--warn); }
+
+    .empty {
+      text-align: center;
+      padding: 30px 22px;
+      border: 1px dashed var(--line);
+      border-radius: 20px;
+      color: rgba(58,49,45,0.72);
+      background: rgba(255,255,255,0.35);
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 14px 12px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    th {
+      font-size: 0.82rem;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: rgba(58,49,45,0.65);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge.sage { background: rgba(175,199,181,0.22); color: #496051; border-color: rgba(175,199,181,0.55); }
+    .badge.rose { background: rgba(201,135,145,0.18); color: #7e545b; border-color: rgba(201,135,145,0.4); }
+    .badge.mauve { background: rgba(184,165,201,0.18); color: #6c5f79; border-color: rgba(184,165,201,0.45); }
+    .badge.warn { background: rgba(216,154,122,0.18); color: #8a5e48; border-color: rgba(216,154,122,0.4); }
+    .badge.neutral { background: rgba(205,191,175,0.25); color: #7a6c5f; border-color: rgba(205,191,175,0.55); }
+
+    .budget-card { border: 1px solid var(--line); border-radius: 18px; padding: 14px; background: rgba(255,255,255,0.5); }
+    .budget-card.ok { border-color: rgba(175,199,181,0.7); background: rgba(175,199,181,0.10); }
+    .budget-card.near { border-color: rgba(184,165,201,0.75); background: rgba(184,165,201,0.10); }
+    .budget-card.over { border-color: rgba(216,154,122,0.75); background: rgba(216,154,122,0.12); }
+    .budget-head { display:flex; justify-content:space-between; gap:10px; align-items:center; margin-bottom:8px; }
+    .budget-meta { display:flex; justify-content:space-between; gap:12px; font-size:0.88rem; color: rgba(58,49,45,0.72); margin-top:8px; }
+    .budget-progress { height: 12px; background: var(--panel); border-radius: 999px; overflow: hidden; }
+    .budget-progress span { display:block; height:100%; border-radius:inherit; }
+    .budget-progress.ok span { background: linear-gradient(90deg, rgba(175,199,181,0.95), rgba(140,184,160,0.95)); }
+    .budget-progress.near span { background: linear-gradient(90deg, rgba(184,165,201,0.95), rgba(201,135,145,0.9)); }
+    .budget-progress.over span { background: linear-gradient(90deg, rgba(216,154,122,0.95), rgba(201,135,145,0.95)); }
+
+    .quick-add {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 0.8fr 0.9fr 0.9fr 1.2fr auto;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .field { display: grid; gap: 6px; }
+    .field label {
+      font-size: 0.84rem;
+      color: rgba(58,49,45,0.72);
+      font-weight: 500;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.65);
+      padding: 12px 14px;
+      outline: none;
+    }
+
+    textarea { min-height: 96px; resize: vertical; }
+
+    .progress {
+      height: 10px;
+      background: var(--panel);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress > span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--mauve), var(--rose));
+      width: 0;
+    }
+
+    .bars { display: grid; gap: 12px; }
+    .bar-row { display: grid; gap: 6px; }
+    .bar-head { display: flex; justify-content: space-between; gap: 10px; font-size: 0.92rem; }
+    .mini-bar {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--panel);
+      overflow: hidden;
+    }
+
+    .mini-bar span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, rgba(175,199,181,0.9), rgba(201,135,145,0.9));
+    }
+
+    .chart-box {
+      height: 220px;
+      display: flex;
+      align-items: end;
+      gap: 18px;
+      padding-top: 12px;
+    }
+
+    .chart-col {
+      flex: 1;
+      display: grid;
+      gap: 10px;
+      align-items: end;
+      justify-items: center;
+    }
+
+    .chart-pair {
+      height: 160px;
+      display: flex;
+      align-items: end;
+      gap: 10px;
+    }
+
+    .bar {
+      width: 36px;
+      border-radius: 16px 16px 8px 8px;
+      background: var(--rose);
+      min-height: 4px;
+    }
+
+    .bar.alt { background: var(--sage); }
+
+    .calendar-grid {
+      grid-template-columns: repeat(7, 1fr);
+      gap: 10px;
+    }
+
+    .calendar-head {
+      font-size: 0.8rem;
+      color: rgba(58,49,45,0.65);
+      text-transform: uppercase;
+      text-align: center;
+      padding-bottom: 6px;
+    }
+
+    .day {
+      min-height: 122px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255,255,255,0.45);
+      padding: 10px;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 8px;
+    }
+
+    .day.muted-day { opacity: 0.45; }
+    .day-number { font-weight: 700; font-size: 0.92rem; }
+    .day-items { display: grid; gap: 6px; align-content: start; }
+    .cal-item {
+      font-size: 0.74rem;
+      line-height: 1.3;
+      padding: 6px 8px;
+      border-radius: 12px;
+      background: rgba(201,135,145,0.12);
+      border: 1px solid rgba(201,135,145,0.24);
+    }
+
+    .cal-item.paid { background: rgba(175,199,181,0.16); border-color: rgba(175,199,181,0.35); }
+    .cal-item.overdue { background: rgba(216,154,122,0.16); border-color: rgba(216,154,122,0.35); }
+
+    .summary-strip { display:grid; gap:12px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom:16px; }
+    .mini-stat { border: 1px solid var(--line); border-radius: 18px; background: rgba(255,255,255,0.48); padding: 14px; }
+    .mini-stat strong { display:block; font-size: 1.15rem; margin-top: 4px; }
+    .soft-list { display:grid; gap:10px; }
+    .soft-item { display:flex; justify-content:space-between; gap:12px; padding:12px 14px; border:1px solid var(--line); border-radius:16px; background: rgba(255,255,255,0.42); }
+
+    .filters, .settings-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .filters .chip.active {
+      background: var(--panel);
+      border-color: #dbcfc5;
+    }
+
+    .two-col-form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(58,49,45,0.3);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 40;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: min(760px, 100%);
+      max-height: 90vh;
+      overflow: auto;
+      background: var(--porcelain);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      padding: 22px;
+      box-shadow: 0 30px 60px rgba(58,49,45,0.14);
+      scrollbar-width: thin;
+      scrollbar-color: rgba(201,135,145,0.45) transparent;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: start;
+      margin-bottom: 16px;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-family: 'Yeseva One', serif;
+      font-size: 2rem;
+      font-weight: 600;
+    }
+
+    .modal-actions {
+      margin-top: 18px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toast-wrap {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      display: grid;
+      gap: 10px;
+      z-index: 60;
+    }
+
+    .toast {
+      background: var(--porcelain);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      padding: 12px 14px;
+      border-radius: 16px;
+      min-width: 240px;
+    }
+
+    .small-note { font-size: 0.84rem; color: rgba(58,49,45,0.65); }
+
+    .mobile-section-anchor {
+      display: none;
+    }
+
+    @media (max-width: 1100px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .split, .grid-2 { grid-template-columns: 1fr; }
+      .topbar { grid-template-columns: 1fr; }
+      .month-nav, .top-meta { justify-content: flex-start; }
+      .quick-add { grid-template-columns: 1fr 1fr; }
+      .calendar-grid { grid-template-columns: repeat(2, 1fr); }
+      .summary-strip { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 740px) {
+      .app { padding: 12px; }
+      .grid-4, .grid-3 { grid-template-columns: 1fr; }
+      .quick-add, .two-col-form { grid-template-columns: 1fr; }
+      .calendar-grid { grid-template-columns: 1fr; }
+      .tabs {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        padding-bottom: 8px;
+        margin-bottom: 18px;
+        scroll-snap-type: x proximity;
+      }
+      .tab {
+        white-space: nowrap;
+        scroll-snap-align: start;
+      }
+      .topbar {
+        padding: 16px;
+        border-radius: 22px;
+      }
+      .brand h1 {
+        font-size: 2.35rem;
+      }
+      .brand-subtitle {
+        font-size: 0.66rem;
+        letter-spacing: 0.14em;
+      }
+      .section-title h2 {
+        font-size: 1.32rem;
+      }
+      .section-title p {
+        font-size: 0.9rem;
+      }
+      .card {
+        padding: 16px;
+        border-radius: 20px;
+      }
+      .stat-value {
+        font-size: 1.58rem;
+      }
+      .btn {
+        width: 100%;
+      }
+      .toolbar .btn {
+        width: 100%;
+      }
+      .filters, .settings-actions, .month-nav, .top-meta {
+        width: 100%;
+      }
+      .month-nav .pill, .top-meta .pill {
+        flex: 1 1 auto;
+        text-align: center;
+      }
+      .summary-item, .insight-item, .row-box, .soft-item {
+        padding: 11px 12px;
+      }
+      .mobile-section-anchor {
+        display: block;
+        margin-bottom: 6px;
+      }
+      table {
+        min-width: 640px;
+      }
+    }
+
+    /* === ONBOARDING === */
+    .onboarding-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(58,49,45,0.55);
+      backdrop-filter: blur(6px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .onboarding-overlay.hidden { display: none; }
+    .onboarding-box {
+      background: var(--porcelain);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      padding: 32px 28px 28px;
+      max-width: 640px;
+      width: 100%;
+      box-shadow: 0 40px 80px rgba(58,49,45,0.18);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .onboarding-logo {
+      font-family: 'Yeseva One', serif;
+      font-size: 2.2rem;
+      font-weight: 600;
+      margin: 0 0 4px;
+      line-height: 1;
+    }
+    .onboarding-logo span { color: var(--rose); }
+    .onboarding-tagline {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(58,49,45,0.55);
+      margin-bottom: 20px;
+    }
+    .onboarding-box h2 {
+      font-family: 'Yeseva One', serif;
+      font-size: 1.6rem;
+      margin: 0 0 8px;
+    }
+    .onboarding-box > p {
+      color: rgba(58,49,45,0.75);
+      margin: 0 0 20px;
+      line-height: 1.6;
+    }
+    .onboarding-warning {
+      background: rgba(216,154,122,0.12);
+      border: 1.5px solid rgba(216,154,122,0.55);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 20px;
+    }
+    .onboarding-warning strong {
+      display: block;
+      margin-bottom: 6px;
+      color: #8a5e48;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .onboarding-warning p {
+      margin: 0;
+      font-size: 0.93rem;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .onboarding-steps {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .onboarding-step {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      background: rgba(255,255,255,0.5);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .onboarding-step-num {
+      width: 28px;
+      height: 28px;
+      background: var(--rose);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+    .onboarding-step-text strong { display: block; margin-bottom: 2px; }
+    .onboarding-step-text p { margin: 0; font-size: 0.88rem; color: rgba(58,49,45,0.72); line-height: 1.5; }
+
+    /* === FOOTER === */
+    .planella-footer {
+      margin-top: 40px;
+      padding: 20px 0 32px;
+      text-align: center;
+      border-top: 1px solid var(--line);
+      color: rgba(58,49,45,0.5);
+      font-size: 0.82rem;
+    }
+    .planella-footer .footer-logo {
+      font-family: 'Yeseva One', serif;
+      font-size: 1.15rem;
+      color: var(--text);
+      opacity: 0.7;
+      margin-bottom: 6px;
+    }
+    .planella-footer .footer-logo span { color: var(--rose); }
+    .planella-footer p { margin: 4px 0; }
+    .planella-footer a { color: var(--rose); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div id="app" class="app"></div>
+  <div id="modalBackdrop" class="modal-backdrop"></div>
+  <div id="toastWrap" class="toast-wrap"></div>
+
+  <script>
+    const STORAGE_KEY = 'planella-demo-v1';
+
+    function uid() {
+      return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+    }
+
+    function nowIso() {
+      return new Date().toISOString();
+    }
+
+    function monthIdFromDate(date = new Date()) {
+      const d = new Date(date);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function todayIso() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function defaultUiState(currentMonth) {
+      return {
+        autosaveStatus: 'Spremno',
+        expenseFilterCategory: 'all',
+        expenseFilterPayment: 'all',
+        billFilter: 'all',
+        subscriptionFilter: 'all',
+        compareMonthA: currentMonth,
+        compareMonthB: currentMonth,
+      };
+    }
+
+    const DEFAULT_CATEGORIES = [
+      { id: uid(), name: 'Hrana', groupType: 'needs', isDefault: true, createdAt: nowIso() },
+      { id: uid(), name: 'Stanovanje', groupType: 'needs', isDefault: true, createdAt: nowIso() },
+      { id: uid(), name: 'Režije', groupType: 'needs', isDefault: true, createdAt: nowIso() },
+      { id: uid(), name: 'Prijevoz', groupType: 'needs', isDefault: true, createdAt: nowIso() },
+      { id: uid(), name: 'Zdravlje', groupType: 'needs', isDefault: true, createdAt: nowIso() },
+      { id: uid(), name: 'Shopping', groupType: 'wants', isDefault: true, createdAt: nowIso() },
+      { id: uid(), name: 'Zabava', groupType: 'wants', isDefault: true, createdAt: nowIso() },
+      { id: uid(), name: 'Ljepota', groupType: 'wants', isDefault: true, createdAt: nowIso() },
+      { id: uid(), name: 'Putovanja', groupType: 'wants', isDefault: true, createdAt: nowIso() },
+      { id: uid(), name: 'Ostalo', groupType: 'neutral', isDefault: true, createdAt: nowIso() },
+    ];
+
+    const TAB_DEFS = [
+      { id: 'dashboard', label: 'Početna' },
+      { id: 'incomes', label: 'Prihodi' },
+      { id: 'expenses', label: 'Troškovi' },
+      { id: 'subscriptions', label: 'Pretplate' },
+      { id: 'bills', label: 'Računi' },
+      { id: 'savings', label: 'Štednja' },
+      { id: 'loans', label: 'Krediti' },
+      { id: 'calendar', label: 'Kalendar' },
+      { id: 'rule503020', label: '50/30/20' },
+      { id: 'compare', label: 'Statistika' },
+      { id: 'settings', label: 'Postavke' },
+    ];
+
+    function createEmptyMonth(monthId) {
+      return {
+        id: monthId,
+        incomes: [],
+        expenses: [],
+        subscriptions: [],
+        bills: [],
+        categoryBudgets: [],
+        savingsContributions: [],
+        loanPayments: [],
+        createdAt: nowIso(),
+        updatedAt: nowIso(),
+      };
+    }
+
+    function normalizeMonth(monthId, monthData) {
+      const base = createEmptyMonth(monthId);
+      const normalizedSubscriptions = Array.isArray(monthData?.subscriptions)
+        ? monthData.subscriptions.map(item => ({
+            billingCycle: 'monthly',
+            billingMonth: '',
+            ...item,
+            billingCycle: item?.billingCycle || 'monthly',
+            billingMonth: item?.billingMonth || '',
+          }))
+        : [];
+
+      return {
+        ...base,
+        ...(monthData || {}),
+        id: monthId,
+        incomes: Array.isArray(monthData?.incomes) ? monthData.incomes : [],
+        expenses: Array.isArray(monthData?.expenses) ? monthData.expenses : [],
+        subscriptions: normalizedSubscriptions,
+        bills: Array.isArray(monthData?.bills) ? monthData.bills : [],
+        categoryBudgets: Array.isArray(monthData?.categoryBudgets) ? monthData.categoryBudgets : [],
+        savingsContributions: Array.isArray(monthData?.savingsContributions) ? monthData.savingsContributions : [],
+        loanPayments: Array.isArray(monthData?.loanPayments) ? monthData.loanPayments : [],
+      };
+    }
+
+    function normalizeAppData(data) {
+      const currentMonth = data?.currentMonth || monthIdFromDate();
+      const normalized = {
+        settings: {
+          currency: data?.settings?.currency || 'EUR',
+          show503020Tab: data?.settings?.show503020Tab !== false,
+          createdAt: data?.settings?.createdAt || nowIso(),
+          updatedAt: data?.settings?.updatedAt || nowIso(),
+        },
+        categories: Array.isArray(data?.categories) && data.categories.length ? data.categories : structuredClone(DEFAULT_CATEGORIES),
+        savingsGoals: Array.isArray(data?.savingsGoals) ? data.savingsGoals : [],
+        loans: Array.isArray(data?.loans) ? data.loans : [],
+        months: {},
+        currentMonth,
+        selectedTab: data?.selectedTab || 'dashboard',
+        ui: {
+          ...defaultUiState(currentMonth),
+          ...(data?.ui || {}),
+        },
+      };
+
+      const months = data?.months || {};
+      Object.keys(months).forEach(monthId => {
+        normalized.months[monthId] = normalizeMonth(monthId, months[monthId]);
+      });
+
+      if (!normalized.months[currentMonth]) {
+        normalized.months[currentMonth] = createEmptyMonth(currentMonth);
+      }
+
+      migrateCarriedForwardDates(normalized);
+      return normalized;
+    }
+
+    function getMonthUnsafe(appState, monthId) {
+      return appState.months[monthId];
+    }
+
+    function ensureLoanPaymentEntries(appState, monthId) {
+      const month = getMonthUnsafe(appState, monthId);
+      if (!month) return;
+      appState.loans.filter(l => l.isActive !== false).forEach(loan => {
+        const exists = month.loanPayments.find(p => p.loanId === loan.id);
+        if (!exists) {
+          month.loanPayments.push({
+            id: uid(),
+            loanId: loan.id,
+            monthId,
+            expectedInstallment: Number(loan.monthlyInstallment || 0),
+            actualInstallment: '',
+            isPaid: false,
+            paidDate: '',
+            createdAt: nowIso(),
+          });
+        }
+      });
+    }
+
+    function getAdjacentMonthId(monthId, offset) {
+      const [year, month] = monthId.split('-').map(Number);
+      const d = new Date(year, month - 1 + offset, 1);
+      return monthIdFromDate(d);
+    }
+
+    function moveDateToMonthKeepingDay(dateString, targetMonthId) {
+      if (!dateString) return '';
+      const parts = String(dateString).split('-').map(Number);
+      if (parts.length !== 3 || parts.some(Number.isNaN)) return dateString;
+      const [, , day] = parts;
+      const [targetYear, targetMonth] = targetMonthId.split('-').map(Number);
+      const lastDay = new Date(targetYear, targetMonth, 0).getDate();
+      const safeDay = Math.min(day, lastDay);
+      return `${targetMonthId}-${String(safeDay).padStart(2, '0')}`;
+    }
+
+    function resetCarriedForwardBill(item, monthId) {
+      return {
+        ...item,
+        dueDate: item?.dueDate ? moveDateToMonthKeepingDay(item.dueDate, monthId) : item?.dueDate || '',
+        actualAmount: '',
+        isPaid: false,
+        paidDate: '',
+      };
+    }
+
+    function migrateCarriedForwardDates(appState) {
+      const monthIds = Object.keys(appState.months || {}).sort();
+      monthIds.forEach(monthId => {
+        const month = appState.months[monthId];
+        if (!month) return;
+
+        month.subscriptions = month.subscriptions.map(item => {
+          const isMonthly = (item?.billingCycle || 'monthly') === 'monthly';
+          const wasCarried = item?.createdFromTemplate === true;
+          const needsFix = isMonthly && wasCarried && item?.renewalDate && !String(item.renewalDate).startsWith(monthId);
+          return needsFix ? { ...item, renewalDate: moveDateToMonthKeepingDay(item.renewalDate, monthId) } : item;
+        });
+
+        month.bills = month.bills.map(item => {
+          const wasCarried = item?.carriedFromPreviousMonth === true;
+          if (!wasCarried) return item;
+          return resetCarriedForwardBill(item, monthId);
+        });
+      });
+    }
+
+    function cloneFixedItemsToNewMonth(appState, fromMonthId, toMonthId) {
+      const from = getMonthUnsafe(appState, fromMonthId);
+      const to = getMonthUnsafe(appState, toMonthId);
+      if (!from || !to) return;
+
+      from.incomes.filter(x => x.isFixed).forEach(item => {
+        to.incomes.push({ ...item, id: uid(), monthId: toMonthId, createdFromTemplate: true, createdAt: nowIso() });
+      });
+
+      from.subscriptions.filter(x => x.isActive !== false).forEach(item => {
+        const shouldShiftRenewalDate = (item.billingCycle || 'monthly') === 'monthly';
+        to.subscriptions.push({
+          ...item,
+          id: uid(),
+          monthId: toMonthId,
+          renewalDate: shouldShiftRenewalDate ? moveDateToMonthKeepingDay(item.renewalDate, toMonthId) : item.renewalDate,
+          createdFromTemplate: true,
+          createdAt: nowIso(),
+        });
+      });
+
+      from.bills.filter(x => x.isFixed).forEach(item => {
+        to.bills.push(resetCarriedForwardBill({
+          ...item,
+          id: uid(),
+          monthId: toMonthId,
+          dueDate: moveDateToMonthKeepingDay(item.dueDate, toMonthId),
+          carriedFromPreviousMonth: true,
+          createdAt: nowIso(),
+        }, toMonthId));
+      });
+    }
+
+    function carryForwardBudgets(appState, fromMonthId, toMonthId) {
+      const from = getMonthUnsafe(appState, fromMonthId);
+      const to = getMonthUnsafe(appState, toMonthId);
+      if (!from || !to || to.categoryBudgets.length) return;
+      to.categoryBudgets = from.categoryBudgets.map(b => ({ ...b, id: uid(), monthId: toMonthId }));
+    }
+
+    function findNearestMonthWithFixedItems(appState, monthId) {
+      let candidate = getAdjacentMonthId(monthId, -1);
+      const maxSteps = 24;
+      for (let i = 0; i < maxSteps; i++) {
+        const m = appState.months[candidate];
+        if (m) {
+          const hasFixed = m.incomes.some(x => x.isFixed)
+            || m.subscriptions.some(x => x.isActive !== false)
+            || m.bills.some(x => x.isFixed);
+          if (hasFixed) return candidate;
+        }
+        candidate = getAdjacentMonthId(candidate, -1);
+      }
+      return null;
+    }
+
+    function findNearestExistingMonth(appState, monthId) {
+      let candidate = getAdjacentMonthId(monthId, -1);
+      const maxSteps = 24;
+      for (let i = 0; i < maxSteps; i++) {
+        if (appState.months[candidate]) return candidate;
+        candidate = getAdjacentMonthId(candidate, -1);
+      }
+      return null;
+    }
+
+    function ensureMonthExists(appState, monthId) {
+      if (!appState.months[monthId]) {
+        appState.months[monthId] = createEmptyMonth(monthId);
+      } else {
+        appState.months[monthId] = normalizeMonth(monthId, appState.months[monthId]);
+      }
+
+      const month = appState.months[monthId];
+      const isEmpty = month.incomes.length === 0
+        && month.subscriptions.length === 0
+        && month.bills.length === 0
+        && month.expenses.length === 0;
+
+      if (isEmpty) {
+        const sourceMonth = findNearestMonthWithFixedItems(appState, monthId)
+          || findNearestExistingMonth(appState, monthId);
+        if (sourceMonth) {
+          cloneFixedItemsToNewMonth(appState, sourceMonth, monthId);
+          carryForwardBudgets(appState, sourceMonth, monthId);
+        }
+      }
+      ensureLoanPaymentEntries(appState, monthId);
+      return appState.months[monthId];
+    }
+
+    function loadAppData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        return normalizeAppData(JSON.parse(raw));
+      } catch (err) {
+        console.error(err);
+        return null;
+      }
+    }
+
+    let state = initAppState();
+
+    function buildDemoState() {
+      const now = nowIso();
+      const catHrana = { id: 'demo-cat-hrana', name: 'Hrana', groupType: 'needs', isDefault: true, createdAt: now };
+      const catStan = { id: 'demo-cat-stan', name: 'Stanovanje', groupType: 'needs', isDefault: true, createdAt: now };
+      const catRezije = { id: 'demo-cat-rezije', name: 'Režije', groupType: 'needs', isDefault: true, createdAt: now };
+      const catPrijevoz = { id: 'demo-cat-prijevoz', name: 'Prijevoz', groupType: 'needs', isDefault: true, createdAt: now };
+      const catZdravlje = { id: 'demo-cat-zdravlje', name: 'Zdravlje', groupType: 'needs', isDefault: true, createdAt: now };
+      const catShopping = { id: 'demo-cat-shopping', name: 'Shopping', groupType: 'wants', isDefault: true, createdAt: now };
+      const catZabava = { id: 'demo-cat-zabava', name: 'Zabava', groupType: 'wants', isDefault: true, createdAt: now };
+      const catLjepota = { id: 'demo-cat-ljepota', name: 'Ljepota', groupType: 'wants', isDefault: true, createdAt: now };
+      const catPutovanja = { id: 'demo-cat-putovanja', name: 'Putovanja', groupType: 'wants', isDefault: true, createdAt: now };
+      const catOstalo = { id: 'demo-cat-ostalo', name: 'Ostalo', groupType: 'neutral', isDefault: true, createdAt: now };
+
+      const loanId = 'demo-loan-auto';
+
+      return normalizeAppData({
+        currentMonth: '2026-04',
+        selectedTab: 'dashboard',
+        settings: {
+          currency: 'EUR',
+          show503020Tab: true,
+          createdAt: now,
+          updatedAt: now,
+        },
+        categories: [catHrana, catStan, catRezije, catPrijevoz, catZdravlje, catShopping, catZabava, catLjepota, catPutovanja, catOstalo],
+        savingsGoals: [
+          { id: 'demo-goal-odmor', name: 'Godišnji odmor', targetAmount: 2000, deadline: '2026-08-01', isActive: true, createdAt: now },
+        ],
+        loans: [
+          { id: loanId, name: 'Auto kredit', monthlyInstallment: 280, initialRemainingAmount: 8500, dueDay: 15, isActive: true, createdAt: now },
+        ],
+        months: {
+          '2026-04': {
+            id: '2026-04',
+            incomes: [
+              { id: 'demo-inc-1', name: 'Plaća', amount: 2500, isFixed: true, isActive: true, monthId: '2026-04', createdAt: now },
+            ],
+            expenses: [
+              { id: 'demo-exp-1', name: 'Namirnice', amount: 320, categoryId: catHrana.id, date: '2026-04-03', paymentMethod: 'card', monthId: '2026-04', createdAt: now },
+              { id: 'demo-exp-2', name: 'Odjeća', amount: 89, categoryId: catShopping.id, date: '2026-04-06', paymentMethod: 'card', monthId: '2026-04', createdAt: now },
+              { id: 'demo-exp-3', name: 'Kozmetika', amount: 45, categoryId: catLjepota.id, date: '2026-04-08', paymentMethod: 'cash', monthId: '2026-04', createdAt: now },
+              { id: 'demo-exp-4', name: 'Restoran', amount: 67, categoryId: catZabava.id, date: '2026-04-11', paymentMethod: 'card', monthId: '2026-04', createdAt: now },
+            ],
+            subscriptions: [
+              { id: 'demo-sub-1', name: 'Netflix', amount: 15, renewalDate: '2026-04-05', billingCycle: 'monthly', categoryId: catZabava.id, isActive: true, monthId: '2026-04', createdAt: now },
+              { id: 'demo-sub-2', name: 'Spotify', amount: 10, renewalDate: '2026-04-12', billingCycle: 'monthly', categoryId: catZabava.id, isActive: true, monthId: '2026-04', createdAt: now },
+              { id: 'demo-sub-3', name: 'Canva', amount: 15, renewalDate: '2026-04-18', billingCycle: 'monthly', categoryId: catOstalo.id, isActive: true, monthId: '2026-04', createdAt: now },
+            ],
+            bills: [
+              { id: 'demo-bill-1', name: 'Stanarina', expectedAmount: 750, isFixed: true, dueDate: '2026-04-01', isPaid: true, paidDate: '2026-04-01', actualAmount: 750, categoryId: catStan.id, monthId: '2026-04', createdAt: now },
+              { id: 'demo-bill-2', name: 'Struja', expectedAmount: 85, isFixed: true, dueDate: '2026-04-10', isPaid: true, paidDate: '2026-04-10', actualAmount: 85, categoryId: catRezije.id, monthId: '2026-04', createdAt: now },
+              { id: 'demo-bill-3', name: 'Internet', expectedAmount: 35, isFixed: true, dueDate: '2026-04-20', isPaid: false, paidDate: '', actualAmount: '', categoryId: catRezije.id, monthId: '2026-04', createdAt: now },
+            ],
+            categoryBudgets: [
+              { id: 'demo-bud-1', categoryId: catHrana.id, amount: 400, monthId: '2026-04' },
+              { id: 'demo-bud-2', categoryId: catShopping.id, amount: 150, monthId: '2026-04' },
+              { id: 'demo-bud-3', categoryId: catZabava.id, amount: 120, monthId: '2026-04' },
+              { id: 'demo-bud-4', categoryId: catLjepota.id, amount: 60, monthId: '2026-04' },
+            ],
+            savingsContributions: [
+              { id: 'demo-sav-1', goalId: 'demo-goal-odmor', depositedAmount: 400, isDeposited: true, monthId: '2026-04', createdAt: now },
+            ],
+            loanPayments: [
+              { id: 'demo-lp-1', loanId: loanId, monthId: '2026-04', expectedInstallment: 280, actualInstallment: 280, isPaid: true, paidDate: '2026-04-15', createdAt: now },
+            ],
+            createdAt: now,
+            updatedAt: now,
+          },
+        },
+      });
+    }
+
+    function initAppState() {
+      const loaded = loadAppData();
+      if (loaded) {
+        ensureMonthExists(loaded, loaded.currentMonth || monthIdFromDate());
+        saveAppData(loaded, false);
+        return loaded;
+      }
+
+      const initial = buildDemoState();
+      ensureMonthExists(initial, initial.currentMonth);
+      saveAppData(initial, false);
+      return initial;
+    }
+
+    function saveAppData(appState = state, toast = true) {
+      appState.settings.updatedAt = nowIso();
+      appState.ui.autosaveStatus = 'Automatski spremljeno';
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      if (toast) showToast('Promjene su spremljene.');
+    }
+
+    function rerender() {
+      renderApp();
+      saveAppData(state, false);
+    }
+
+    function getMonth(monthId = state.currentMonth) {
+      return ensureMonthExists(state, monthId);
+    }
+
+    function getAllMonthIds() {
+      return Object.keys(state.months).sort();
+    }
+
+    function getRecentMonthIds(count) {
+      const ids = [];
+      for (let i = count - 1; i >= 0; i--) ids.push(getAdjacentMonthId(state.currentMonth, -i));
+      ids.forEach(id => ensureMonthExists(state, id));
+      return ids;
+    }
+
+    function monthLabel(monthId) {
+      const [year, month] = monthId.split('-').map(Number);
+      const d = new Date(year, month - 1, 1);
+      return d.toLocaleDateString('hr-HR', { month: 'long', year: 'numeric' });
+    }
+
+    function money(value) {
+      const n = Number(value || 0);
+      return `${n.toLocaleString('hr-HR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${state.settings.currency}`;
+    }
+
+    function moneyCompact(value) {
+      const n = Number(value || 0);
+      return `${n.toLocaleString('hr-HR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}<span class="currency-inline">${state.settings.currency}</span>`;
+    }
+
+    function todayForInputInCurrentMonth() {
+      const today = todayIso();
+      return today.startsWith(state.currentMonth) ? today : `${state.currentMonth}-01`;
+    }
+
+    function subscriptionMonthlyEquivalent(item) {
+      const amount = Number(item?.amount || 0);
+      const cycle = item?.billingCycle || 'monthly';
+      if (cycle === 'yearly') return amount / 12;
+      if (cycle === 'quarterly') return amount / 3;
+      return amount;
+    }
+
+    function isSubscriptionChargedThisMonth(item, monthId = state.currentMonth) {
+      const cycle = item?.billingCycle || 'monthly';
+      if (cycle === 'monthly') return true;
+      const [, month] = monthId.split('-').map(Number);
+      const billingMonth = Number(item?.billingMonth || 0);
+      if (cycle === 'yearly') {
+        return billingMonth > 0 ? billingMonth === month : (item?.renewalDate || '').startsWith(monthId);
+      }
+      if (cycle === 'quarterly') {
+        const anchor = billingMonth > 0 ? billingMonth : Number((item?.renewalDate || '').slice(5, 7) || month);
+        return ((month - anchor + 12) % 3) === 0;
+      }
+      return true;
+    }
+
+    function subscriptionActualChargedThisMonth(monthId = state.currentMonth) {
+      const month = getMonth(monthId);
+      return month.subscriptions.filter(item => isSubscriptionChargedThisMonth(item, monthId)).reduce((s, item) => s + Number(item.amount || 0), 0);
+    }
+
+    function subscriptionMonthlyEquivalentTotal(monthId = state.currentMonth) {
+      const month = getMonth(monthId);
+      return month.subscriptions.reduce((s, item) => s + subscriptionMonthlyEquivalent(item), 0);
+    }
+
+    function billingCycleLabel(cycle) {
+      if (cycle === 'yearly') return 'Godišnje';
+      if (cycle === 'quarterly') return 'Kvartalno';
+      return 'Mjesečno';
+    }
+
+    function monthTotals(monthId = state.currentMonth) {
+      const month = getMonth(monthId);
+      const income = month.incomes.filter(x => x.isActive !== false).reduce((s, x) => s + Number(x.amount || 0), 0);
+      const dailyExpenses = month.expenses.reduce((s, x) => s + Number(x.amount || 0), 0);
+      const subscriptionExpenses = subscriptionActualChargedThisMonth(monthId);
+      const subscriptionMonthlyBaseline = subscriptionMonthlyEquivalentTotal(monthId);
+      const paidBills = month.bills.filter(x => x.isPaid).reduce((s, x) => s + Number(x.actualAmount || x.expectedAmount || 0), 0);
+      const paidLoans = month.loanPayments.filter(x => x.isPaid).reduce((s, x) => s + Number(x.actualInstallment || x.expectedInstallment || 0), 0);
+      const savingsThisMonth = month.savingsContributions.filter(x => x.isDeposited).reduce((s, x) => s + Number(x.depositedAmount || 0), 0);
+      const totalExpenses = dailyExpenses + subscriptionExpenses + paidBills + paidLoans;
+      return { income, dailyExpenses, subscriptionExpenses, subscriptionMonthlyBaseline, paidBills, paidLoans, totalExpenses, savingsThisMonth };
+    }
+
+    function safePercent(part, whole) {
+      if (!whole || whole <= 0) return 0;
+      return Math.round((Number(part || 0) / Number(whole || 0)) * 100);
+    }
+
+    function categorySpend(monthId, categoryId) {
+      return spendingByCategory(monthId).find(x => x.categoryId === categoryId)?.amount || 0;
+    }
+
+    function biggestCategoryIncrease(currentMonthId, previousMonthId) {
+      if (!previousMonthId) return null;
+      const deltas = state.categories.map(cat => {
+        const current = categorySpend(currentMonthId, cat.id);
+        const previous = categorySpend(previousMonthId, cat.id);
+        return { categoryId: cat.id, name: cat.name, delta: current - previous, current, previous };
+      }).filter(item => item.delta > 0);
+      deltas.sort((a, b) => b.delta - a.delta);
+      return deltas[0] || null;
+    }
+
+    function monthHasMeaningfulData(monthId) {
+      const month = getMonth(monthId);
+      return month.incomes.length > 0 || month.expenses.length > 0 || month.subscriptions.length > 0 || month.bills.length > 0 || month.loanPayments.length > 0;
+    }
+
+    function getUnpaidBills(monthId = state.currentMonth) {
+      return getMonth(monthId).bills.filter(b => !b.isPaid);
+    }
+
+    function getUpcomingItems(monthId = state.currentMonth) {
+      const month = getMonth(monthId);
+      const items = [];
+      month.subscriptions.forEach(s => {
+        items.push({ type: 'subscription', name: s.name, date: s.renewalDate, amount: Number(s.amount || 0), isPaid: true });
+      });
+      month.bills.forEach(b => {
+        items.push({ type: 'bill', name: b.name, date: b.dueDate, amount: Number(b.expectedAmount || 0), isPaid: !!b.isPaid });
+      });
+      month.loanPayments.forEach(p => {
+        const loan = state.loans.find(l => l.id === p.loanId);
+        const dueDate = `${monthId}-${String(loan?.dueDay || 1).padStart(2, '0')}`;
+        items.push({ type: 'loan', name: loan?.name || 'Rata kredita', date: dueDate, amount: Number(p.expectedInstallment || 0), isPaid: !!p.isPaid });
+      });
+      return items.filter(x => x.date).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5);
+    }
+
+    function categoryName(id) {
+      return state.categories.find(c => c.id === id)?.name || 'Bez kategorije';
+    }
+
+    function categoryGroup(id) {
+      return state.categories.find(c => c.id === id)?.groupType || 'neutral';
+    }
+
+    function spendingByCategory(monthId = state.currentMonth) {
+      const month = getMonth(monthId);
+      const map = new Map();
+      month.expenses.forEach(e => map.set(e.categoryId, (map.get(e.categoryId) || 0) + Number(e.amount || 0)));
+      month.subscriptions.forEach(s => map.set(s.categoryId, (map.get(s.categoryId) || 0) + Number(s.amount || 0)));
+      month.bills.filter(b => b.isPaid).forEach(b => map.set(b.categoryId, (map.get(b.categoryId) || 0) + Number(b.actualAmount || b.expectedAmount || 0)));
+      return [...map.entries()].map(([categoryId, amount]) => ({ categoryId, name: categoryName(categoryId), amount })).sort((a, b) => b.amount - a.amount);
+    }
+
+    function getBudgetForCategory(monthId, categoryId) {
+      return getMonth(monthId).categoryBudgets.find(b => b.categoryId === categoryId)?.plannedAmount || 0;
+    }
+
+    function getBudgetStatus(actual, planned) {
+      const safeActual = Number(actual || 0);
+      const safePlanned = Number(planned || 0);
+      if (safePlanned <= 0) return { tone: 'neutral', label: 'Bez budžeta', percent: 0, remaining: 0, overBy: 0 };
+      const percent = (safeActual / safePlanned) * 100;
+      if (safeActual > safePlanned) return { tone: 'over', label: 'Probijeno', percent: Math.min(percent, 100), remaining: 0, overBy: safeActual - safePlanned };
+      if (percent >= 85) return { tone: 'near', label: 'Blizu limita', percent, remaining: safePlanned - safeActual, overBy: 0 };
+      return { tone: 'ok', label: 'Unutar budžeta', percent, remaining: safePlanned - safeActual, overBy: 0 };
+    }
+
+    function budgetStatusBadge(status) {
+      if (status.tone === 'ok') return badge(status.label, 'sage');
+      if (status.tone === 'near') return badge(status.label, 'mauve');
+      if (status.tone === 'over') return badge(status.label, 'warn');
+      return badge(status.label, 'neutral');
+    }
+
+    function renderBudgetOverview(monthId = state.currentMonth, limit = 6) {
+      const items = state.categories.map(cat => {
+        const actual = categorySpend(monthId, cat.id);
+        const planned = Number(getBudgetForCategory(monthId, cat.id) || 0);
+        const status = getBudgetStatus(actual, planned);
+        return { cat, actual, planned, status };
+      }).filter(item => item.planned > 0 || item.actual > 0)
+        .sort((a, b) => {
+          const rank = { over: 0, near: 1, ok: 2, neutral: 3 };
+          return (rank[a.status.tone] - rank[b.status.tone]) || (b.actual - a.actual);
+        });
+
+      if (!items.length) {
+        return emptyState('Još nemaš postavljene budžete.', 'Dodaj budžet po kategorijama u Postavkama i ovdje ćeš odmah vidjeti tvoj napredak.');
+      }
+
+      return `<div class="bars">${items.slice(0, limit).map(item => {
+        const width = item.planned > 0 ? Math.min((item.actual / item.planned) * 100, 100) : 0;
+        return `<div class="budget-card ${item.status.tone}">
+          <div class="budget-head"><strong>${item.cat.name}</strong>${budgetStatusBadge(item.status)}</div>
+          <div class="bar-head"><span>${item.planned > 0 ? `${money(item.actual)} / ${money(item.planned)}` : money(item.actual)}</span><strong>${item.planned > 0 ? `${Math.round(item.status.percent)}%` : '—'}</strong></div>
+          <div class="budget-progress ${item.status.tone}"><span style="width:${width}%"></span></div>
+          <div class="budget-meta"><span>${item.status.tone === 'over' ? `Preko za ${money(item.status.overBy)}` : item.planned > 0 ? `Preostaje ${money(item.status.remaining)}` : 'Nema plana'}</span><span>${item.actual > 0 ? `Potrošeno ${money(item.actual)}` : 'Nema potrošnje'}</span></div>
+        </div>`;
+      }).join('')}</div>`;
+    }
+
+    function fixedCostsThisMonth(monthId = state.currentMonth) {
+      const month = getMonth(monthId);
+      const fixedSubscriptions = subscriptionActualChargedThisMonth(monthId);
+      const fixedBills = month.bills.reduce((s, b) => s + Number(b.expectedAmount || 0), 0);
+      const fixedLoans = month.loanPayments.reduce((s, p) => s + Number(p.expectedInstallment || 0), 0);
+      return fixedSubscriptions + fixedBills + fixedLoans;
+    }
+
+    function getGoalSavedTotal(goalId) {
+      const goal = state.savingsGoals.find(g => g.id === goalId);
+      const fromInitial = Number(goal?.initialSavedAmount || 0);
+      let sum = 0;
+      Object.values(state.months).forEach(month => {
+        month.savingsContributions.filter(c => c.goalId === goalId && c.isDeposited).forEach(c => {
+          sum += Number(c.depositedAmount || 0);
+        });
+      });
+      return fromInitial + sum;
+    }
+
+    function ensureContribution(monthId, goalId) {
+      const month = getMonth(monthId);
+      let record = month.savingsContributions.find(c => c.goalId === goalId);
+      if (!record) {
+        record = { id: uid(), goalId, monthId, depositedAmount: '', isDeposited: false, note: '', createdAt: nowIso() };
+        month.savingsContributions.push(record);
+      }
+      return record;
+    }
+
+    function getLoanRemaining(loanId) {
+      const loan = state.loans.find(l => l.id === loanId);
+      const initial = Number(loan?.initialRemainingAmount || 0);
+      let paid = 0;
+      Object.values(state.months).forEach(month => {
+        month.loanPayments.filter(p => p.loanId === loanId && p.isPaid).forEach(p => {
+          paid += Number(p.actualInstallment || p.expectedInstallment || 0);
+        });
+      });
+      return Math.max(0, initial - paid);
+    }
+
+    function getLoanPayment(monthId, loanId) {
+      ensureMonthExists(state, monthId);
+      return state.months[monthId].loanPayments.find(p => p.loanId === loanId);
+    }
+
+    function calculate503020(monthId = state.currentMonth) {
+      const totals = monthTotals(monthId);
+      const income = totals.income || 0;
+      const month = getMonth(monthId);
+      let needs = 0;
+      let wants = 0;
+      month.expenses.forEach(e => {
+        const group = categoryGroup(e.categoryId);
+        if (group === 'needs') needs += Number(e.amount || 0);
+        if (group === 'wants') wants += Number(e.amount || 0);
+      });
+      month.subscriptions.forEach(s => {
+        const group = categoryGroup(s.categoryId);
+        if (group === 'needs') needs += Number(s.amount || 0);
+        if (group === 'wants') wants += Number(s.amount || 0);
+      });
+      month.bills.filter(b => b.isPaid).forEach(b => {
+        const amount = Number(b.actualAmount || b.expectedAmount || 0);
+        const group = categoryGroup(b.categoryId);
+        if (group === 'needs') needs += amount;
+        if (group === 'wants') wants += amount;
+      });
+      const savingsAndDebt = totals.savingsThisMonth + totals.paidLoans;
+      return { income, recommended: { needs: income * 0.5, wants: income * 0.3, savings: income * 0.2 }, actual: { needs, wants, savings: savingsAndDebt } };
+    }
+
+    function generateInsights(monthId = state.currentMonth) {
+      const totals = monthTotals(monthId);
+      const spentByCategory = spendingByCategory(monthId);
+      const month = getMonth(monthId);
+      const insights = [];
+      const topCategory = spentByCategory[0];
+      const prevMonthId = getAdjacentMonthId(monthId, -1);
+      const prevTotals = monthHasMeaningfulData(prevMonthId) ? monthTotals(prevMonthId) : null;
+
+      if (topCategory) {
+        const share = safePercent(topCategory.amount, totals.totalExpenses || 0);
+        insights.push({ tone: 'rose', text: `${topCategory.name} ti je trenutno najveća kategorija potrošnje — ${money(topCategory.amount)} (${share}% svih rashoda).` });
+      }
+
+      const subscriptionsTotal = totals.subscriptionMonthlyBaseline;
+      if (subscriptionsTotal > 0) {
+        insights.push({ tone: 'mauve', text: `Kad rasporediš pretplate po mjesecima, ispada da te stoje oko ${money(subscriptionsTotal)}${totals.income > 0 ? `, što je oko ${safePercent(subscriptionsTotal, totals.income)}% prihoda` : ''}.` });
+      }
+
+      const utilitiesCategory = state.categories.find(c => c.name.toLowerCase() === 'režije');
+      if (utilitiesCategory) {
+        const utilitiesSpend = categorySpend(monthId, utilitiesCategory.id);
+        if (utilitiesSpend > 0 && totals.income > 0) insights.push({ tone: 'sage', text: `Na režije ti ovaj mjesec odlazi ${money(utilitiesSpend)}, oko ${safePercent(utilitiesSpend, totals.income)}% prihoda.` });
+      }
+
+      if (prevTotals) {
+        const diff = totals.totalExpenses - prevTotals.totalExpenses;
+        if (Math.abs(diff) > 0.009) insights.push({ tone: diff > 0 ? 'warn' : 'sage', text: diff > 0 ? `U odnosu na prošli mjesec rashodi su viši za ${money(diff)}.` : `U odnosu na prošli mjesec rashodi su niži za ${money(Math.abs(diff))}.` });
+        const risingCategory = biggestCategoryIncrease(monthId, prevMonthId);
+        if (risingCategory && risingCategory.delta > 0) insights.push({ tone: 'warn', text: `Najviše je porasla kategorija ${risingCategory.name} — za ${money(risingCategory.delta)} više nego prošli mjesec.` });
+      }
+
+      if (totals.income > 0 && totals.totalExpenses > totals.income) insights.push({ tone: 'warn', text: `Ovaj mjesec trošiš više nego što zarađuješ za ${money(totals.totalExpenses - totals.income)}.` });
+
+      const overBudget = spentByCategory.find(item => Number(getBudgetForCategory(monthId, item.categoryId) || 0) > 0 && item.amount > Number(getBudgetForCategory(monthId, item.categoryId) || 0));
+      if (overBudget) insights.push({ tone: 'warn', text: `Kategorija ${overBudget.name} je iznad budžeta za ${money(overBudget.amount - getBudgetForCategory(monthId, overBudget.categoryId))}.` });
+
+      const nextDue = getUpcomingItems(monthId).find(x => !x.isPaid);
+      if (nextDue) insights.push({ tone: 'mauve', text: `Sljedeće dospijeće je ${nextDue.name} — ${formatDate(nextDue.date)}.` });
+
+      const priorityGoal = state.savingsGoals.find(g => g.isPriority && g.isActive !== false);
+      if (priorityGoal) {
+        const saved = getGoalSavedTotal(priorityGoal.id);
+        const remaining = Math.max(0, Number(priorityGoal.targetAmount || 0) - saved);
+        const monthsLeft = monthDistanceInclusive(monthId, priorityGoal.targetMonth);
+        if (remaining > 0 && monthsLeft > 0) {
+          const needed = remaining / monthsLeft;
+          const planned = Number(priorityGoal.monthlyPlannedAmount || 0);
+          if (planned < needed) insights.push({ tone: 'warn', text: `Za cilj “${priorityGoal.name}” trebalo bi odvajati oko ${money(needed)} mjesečno.` });
+          else insights.push({ tone: 'sage', text: `Prioritetni cilj “${priorityGoal.name}” je zasad na dobrom putu.` });
+        }
+      }
+
+      insights.push({ tone: 'sage', text: 'Redovito provjeravaj sve pretplate i otkaži one koje ti više ne trebaju.' });
+
+      if (!spentByCategory.length && !month.incomes.length && !month.bills.length && !month.subscriptions.length) return [{ tone: 'neutral', text: 'Kad uneseš više podataka, ovdje ćeš dobivati konkretnije uvide.' }];
+      return insights.slice(0, 5);
+    }
+
+    function monthDistanceInclusive(fromMonthId, toMonthId) {
+      if (!toMonthId) return 0;
+      const [fy, fm] = fromMonthId.split('-').map(Number);
+      const [ty, tm] = toMonthId.split('-').map(Number);
+      return (ty - fy) * 12 + (tm - fm) + 1;
+    }
+
+    function formatDate(dateString) {
+      if (!dateString) return '—';
+      const d = new Date(dateString);
+      if (Number.isNaN(d.getTime())) return dateString;
+      return d.toLocaleDateString('hr-HR', { day: 'numeric', month: 'long' });
+    }
+
+    function renderApp() {
+      const app = document.getElementById('app');
+      const visibleTabs = TAB_DEFS.filter(t => state.settings.show503020Tab || t.id !== 'rule503020');
+      app.innerHTML = `
+        <div class="topbar">
+          <div class="brand" style="display:inline-flex;flex-direction:column;align-items:center;justify-self:start;width:max-content;">
+            <h1>Planella<span class="brand-mark">.</span></h1>
+            <div class="brand-subtitle">SMART BUDGET PLANER</div>
+          </div>
+          <div class="month-nav">
+            <button class="icon-btn" data-action="prev-month">‹</button>
+            <div class="pill"><strong>${capitalize(monthLabel(state.currentMonth))}</strong></div>
+            <button class="icon-btn" data-action="next-month">›</button>
+          </div>
+          <div class="top-meta">
+            <div class="pill"><strong>${state.settings.currency}</strong></div>
+            <div class="pill">${state.ui.autosaveStatus}</div>
+          </div>
+        </div>
+        <div class="tabs">${visibleTabs.map(tab => `<button class="tab ${state.selectedTab === tab.id ? 'active' : ''}" data-tab="${tab.id}">${tab.label}</button>`).join('')}</div>
+        <main>${renderSelectedTab()}</main>
+        
+        <footer class="planella-footer">
+          <div class="footer-logo">Planella<span>.</span></div>
+          <p>Smart Budget Planer &copy; 2025 Planella</p>
+          <p>Napravljeno s ljubavlju za solopoduzetnice koje žele imati pregled nad financijama ✨</p>
+        </footer>
+
+      `;
+      bindGlobalEvents();
+    }
+
+    function renderMobileSectionAnchor() {
+      return `<div class="mobile-section-anchor"></div>`;
+    }
+
+    function renderSelectedTab() {
+      switch (state.selectedTab) {
+        case 'dashboard': return renderDashboard();
+        case 'incomes': return renderIncomes();
+        case 'expenses': return renderExpenses();
+        case 'subscriptions': return renderSubscriptions();
+        case 'bills': return renderBills();
+        case 'savings': return renderSavings();
+        case 'loans': return renderLoans();
+        case 'calendar': return renderCalendar();
+        case 'rule503020': return render503020();
+        case 'compare': return renderCompare();
+        case 'settings': return renderSettings();
+        default: return renderDashboard();
+      }
+    }
+
+    function renderDashboard() {
+      const totals = monthTotals();
+      const remaining = totals.income - totals.totalExpenses;
+      const afterFixed = totals.income - fixedCostsThisMonth();
+      const unpaidBills = getUnpaidBills();
+      const upcoming = getUpcomingItems();
+      const byCategory = spendingByCategory();
+      const insights = generateInsights();
+      const savingsActive = state.savingsGoals.filter(g => g.isActive !== false);
+      const savingsSaved = savingsActive.reduce((s, g) => s + getGoalSavedTotal(g.id), 0);
+      const savingsTarget = savingsActive.reduce((s, g) => s + Number(g.targetAmount || 0), 0);
+      const totalLoanRemaining = state.loans.filter(l => l.isActive !== false).reduce((s, l) => s + getLoanRemaining(l.id), 0);
+      const monthIds = getRecentMonthIds(4);
+      const maxChart = Math.max(1, ...monthIds.flatMap(id => [monthTotals(id).income, monthTotals(id).totalExpenses]));
+
+      return `
+        ${renderMobileSectionAnchor()}<div class="toolbar"><div class="section-title"><h2>Početna</h2><p>Pregled tvojih financija za ${monthLabel(state.currentMonth)}.</p></div></div>
+        <div class="grid-4">
+          ${statCard('Ukupni prihodi', totals.income, `${getMonth().incomes.filter(x => x.isFixed).length} fiksnih prihoda`, 'sage')}
+          ${statCard('Ukupni rashodi', totals.totalExpenses, 'Uključeni troškovi, pretplate, plaćeni računi i rate', 'rose')}
+          ${statCard('Preostalo za potrošiti', remaining, remaining < 0 ? 'Trenutno si u minusu ovaj mjesec' : 'Trenutno raspoloživo ovaj mjesec', remaining < 0 ? 'warn' : 'mauve')}
+          ${statCard('Nakon što platiš sve fiksne troškove ostaje', afterFixed, afterFixed < 0 ? 'Fiksni troškovi su viši od prihoda' : 'Uključuje planirane račune, pretplate i rate', afterFixed < 0 ? 'warn' : 'mauve')}
+        </div>
+        ${renderDashboardHighlights(totals, remaining, afterFixed)}
+        <div class="grid-4">
+          <div class="card accent-mauve"><div class="stat-label">Napredak štednje</div><div class="stat-value">${savingsTarget ? `${Math.round((savingsSaved / savingsTarget) * 100)}%` : '0%'}</div><div class="stat-help">Ušteđeno ${money(savingsSaved)} od ${money(savingsTarget)}</div><div class="progress"><span style="width:${savingsTarget ? Math.min(100, (savingsSaved / savingsTarget) * 100) : 0}%"></span></div></div>
+          ${statCard('Ukupno preostalo kredita', totalLoanRemaining, `${state.loans.filter(l => l.isActive !== false).length} aktivnih kredita`, 'warn')}
+          ${statCard('Neplaćeni računi', unpaidBills.length, `${money(unpaidBills.reduce((s, b) => s + Number(b.expectedAmount || 0), 0))} ukupno`, 'rose')}
+          ${statCard('Pretplate ovaj mjesec', totals.subscriptionExpenses, totals.subscriptionMonthlyBaseline > 0 ? `Kad ih rasporediš po mjesecima, ispada oko ${money(totals.subscriptionMonthlyBaseline)}` : 'Trošak pretplata naplaćen ovaj mjesec', 'mauve')}
+        </div>
+        <div class="split">
+          <div class="card"><h3>Prihodi vs rashodi</h3><div class="chart-box">${monthIds.map(id => { const t = monthTotals(id); return `<div class="chart-col"><div class="chart-pair"><div class="bar alt" style="height:${(t.income / maxChart) * 160}px"></div><div class="bar" style="height:${(t.totalExpenses / maxChart) * 160}px"></div></div><div class="small-note">${id.slice(5)}</div></div>`; }).join('')}</div><div class="small-note">Zeleno = prihodi · Rozo = rashodi</div></div>
+          <div class="card"><h3>Potrošnja po kategorijama</h3>${byCategory.length ? `<div class="bars">${byCategory.slice(0, 5).map(item => { const max = byCategory[0].amount || 1; return `<div class="bar-row"><div class="bar-head"><span>${item.name}</span><strong>${money(item.amount)}</strong></div><div class="mini-bar"><span style="width:${(item.amount / max) * 100}%"></span></div></div>`; }).join('')}</div>` : emptyState('Još nemaš dodanih troškova za ovaj mjesec.', 'Kad uneseš prve troškove i račune, ovdje ćeš vidjeti gdje ti novac najviše odlazi.')}</div>
+        </div>
+        <div class="split">
+          <div class="card"><h3>Sažetak mjeseca</h3><div class="summary-list">${renderMonthSummary().map(text => `<div class="summary-item"><div class="dot sage"></div><div>${text}</div></div>`).join('')}</div></div>
+          <div class="card"><h3>Pametni uvidi</h3><div class="insights">${insights.map(item => `<div class="insight-item"><div class="dot ${item.tone === 'sage' ? 'sage' : item.tone === 'warn' ? 'warn' : item.tone === 'mauve' ? 'mauve' : ''}"></div><div>${item.text}</div></div>`).join('')}</div></div>
+        </div>
+        <div class="card"><h3>Uskoro dolazi na naplatu</h3>${upcoming.length ? `<div class="grid-3">${upcoming.slice(0, 3).map(item => `<div class="row-box"><div><div><strong>${item.name}</strong></div><div class="small-note">${formatDate(item.date)} · ${money(item.amount)}</div></div></div>`).join('')}</div>` : emptyState('Nema skorih dospijeća.', 'Kad dodaš račune, pretplate ili kredite, ovdje ćeš ih vidjeti po datumu.')}</div>
+      `;
+    }
+
+    function statCard(label, value, help, accent) {
+      const map = { sage: 'accent-sage', rose: 'accent-rose', mauve: 'accent-mauve', warn: 'accent-warn' };
+      const toneBadge = accent === 'warn' ? '<span class="badge warn">Upozorenje</span>' : accent === 'sage' ? '<span class="badge sage">Stabilno</span>' : accent === 'mauve' ? '<span class="badge mauve">Pregled</span>' : '';
+      return `<div class="card ${map[accent] || ''}"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;"><div class="stat-label">${label}</div>${toneBadge}</div><div class="stat-value">${moneyCompact(value)}</div><div class="stat-help">${help}</div></div>`;
+    }
+
+    function renderDashboardHighlights(totals, remaining, afterFixed) {
+      const prevMonthId = getAdjacentMonthId(state.currentMonth, -1);
+      const prevTotals = monthHasMeaningfulData(prevMonthId) ? monthTotals(prevMonthId) : null;
+      const overBudget = spendingByCategory().find(item => Number(getBudgetForCategory(state.currentMonth, item.categoryId) || 0) > 0 && item.amount > Number(getBudgetForCategory(state.currentMonth, item.categoryId) || 0));
+      const cards = [];
+      if (remaining < 0) cards.push(`<div class="row-box"><div class="dot warn"></div><div><strong>Pažnja:</strong> trenutačno trošiš ${money(Math.abs(remaining))} više nego što imaš evidentirano prihoda.</div></div>`);
+      if (afterFixed < 0) cards.push(`<div class="row-box"><div class="dot warn"></div><div><strong>Fiksni troškovi su previsoki:</strong> nakon računa, pretplata i rata nedostaje ${money(Math.abs(afterFixed))}.</div></div>`);
+      if (prevTotals) {
+        const diff = totals.totalExpenses - prevTotals.totalExpenses;
+        if (Math.abs(diff) > 0.009) cards.push(`<div class="row-box"><div class="dot ${diff > 0 ? 'warn' : 'sage'}"></div><div><strong>Trend:</strong> ${diff > 0 ? `trošiš ${money(diff)} više nego prošli mjesec.` : `trošiš ${money(Math.abs(diff))} manje nego prošli mjesec.`}</div></div>`);
+      }
+      if (overBudget) cards.push(`<div class="row-box"><div class="dot warn"></div><div><strong>Probila si budžet:</strong> ${overBudget.name} je iznad plana za ${money(overBudget.amount - getBudgetForCategory(state.currentMonth, overBudget.categoryId))}.</div></div>`);
+      if (!cards.length) return '';
+      return `<div class="card" style="margin-bottom:16px;"><h3>Brzi signali za ovaj mjesec</h3><div class="summary-list">${cards.slice(0, 3).join('')}</div></div>`;
+    }
+
+    function renderMonthSummary() {
+      const totals = monthTotals();
+      const texts = [];
+      const subscriptionsTotal = totals.subscriptionMonthlyBaseline;
+      const topCategory = spendingByCategory()[0];
+      const unpaid = getUnpaidBills();
+      const prevMonthId = getAdjacentMonthId(state.currentMonth, -1);
+      const prevTotals = monthHasMeaningfulData(prevMonthId) ? monthTotals(prevMonthId) : null;
+      if (totals.income > 0 || totals.totalExpenses > 0) texts.push(`Ovaj mjesec imaš ${money(totals.income)} prihoda i ${money(totals.totalExpenses)} evidentiranih rashoda.`);
+      if (totals.income > 0) {
+        const remaining = totals.income - totals.totalExpenses;
+        texts.push(remaining >= 0 ? `Nakon trenutačno evidentiranih rashoda ostaje ti ${money(remaining)} slobodnog prostora.` : `Trenutačni rashodi prelaze prihode za ${money(Math.abs(remaining))}, pa ovdje treba malo zategnuti budžet.`);
+      }
+      if (subscriptionsTotal > 0) texts.push(`Kad rasporediš pretplate po mjesecima, ispada da te stoje oko ${money(subscriptionsTotal)}, pa ih se isplati povremeno pregledati.`);
+      if (topCategory) texts.push(`Najveći dio potrošnje zasad ide na ${topCategory.name}, ukupno ${money(topCategory.amount)}.`);
+      if (unpaid.length) texts.push(`Imaš još ${unpaid.length} neplaćenih računa u ukupnom iznosu ${money(unpaid.reduce((s, b) => s + Number(b.expectedAmount || 0), 0))}.`);
+      if (prevTotals) {
+        const diff = totals.totalExpenses - prevTotals.totalExpenses;
+        if (Math.abs(diff) > 0.009) texts.push(diff > 0 ? `U odnosu na prošli mjesec trošiš ${money(diff)} više.` : `U odnosu na prošli mjesec trošiš ${money(Math.abs(diff))} manje.`);
+      }
+      if (!texts.length) texts.push('Kad uneseš više podataka, ovaj sažetak će postati konkretniji i korisniji.');
+      return texts.slice(0, 4);
+    }
+
+    function renderIncomes() {
+      const month = getMonth();
+      const total = month.incomes.filter(x => x.isActive !== false).reduce((s, i) => s + Number(i.amount || 0), 0);
+      const fixed = month.incomes.filter(i => i.isFixed).reduce((s, i) => s + Number(i.amount || 0), 0);
+      const extra = total - fixed;
+      return `
+        ${renderMobileSectionAnchor()}<div class="toolbar"><div class="section-title"><h2>Prihodi</h2><p>Unesi sve izvore prihoda za ovaj mjesec.</p></div><button class="btn" data-action="open-income-modal">Dodaj prihod</button></div>
+        <div class="grid-3">
+          ${statCard('Ukupno prihodi', total, 'Svi aktivni prihodi za ovaj mjesec', 'sage')}
+          ${statCard('Fiksni prihodi', fixed, 'Prenose se u sljedeći mjesec', 'mauve')}
+          ${statCard('Dodatni prihodi', extra, 'Jednokratni i varijabilni prihodi', 'rose')}
+        </div>
+        <div class="card"><div class="table-wrap">${month.incomes.length ? `<table><thead><tr><th>Naziv</th><th>Iznos</th><th>Fiksni</th><th>Aktivan</th><th>Bilješka</th><th>Akcije</th></tr></thead><tbody>${month.incomes.map(item => `<tr><td><strong>${item.name}</strong></td><td>${money(item.amount)}</td><td>${item.isFixed ? badge('Fiksni', 'mauve') : badge('Varijabilno', 'neutral')}</td><td>${item.isActive !== false ? badge('Aktivan', 'sage') : badge('Pauziran', 'neutral')}</td><td>${item.note || '—'}</td><td><button class="btn secondary" data-action="edit-income" data-id="${item.id}">Uredi</button> <button class="btn ghost" data-action="delete-income" data-id="${item.id}">Obriši</button></td></tr>`).join('')}</tbody></table>` : emptyState('Još nemaš dodanih prihoda za ovaj mjesec.', 'Dodaj prvi prihod da bi dashboard mogao računati stvarno stanje mjeseca.')}</div></div>
+        <div class="card small-note">Fiksni prihodi se automatski prenose u sljedeći mjesec, ali iznos možeš urediti zasebno za svaki mjesec.</div>
+      `;
+    }
+
+    function renderExpenses() {
+      const month = getMonth();
+      const filtered = month.expenses.filter(item => {
+        const matchCat = state.ui.expenseFilterCategory === 'all' || item.categoryId === state.ui.expenseFilterCategory;
+        const matchPay = state.ui.expenseFilterPayment === 'all' || item.paymentMethod === state.ui.expenseFilterPayment;
+        return matchCat && matchPay;
+      });
+      const total = month.expenses.reduce((s, x) => s + Number(x.amount || 0), 0);
+      const maxExpense = [...month.expenses].sort((a, b) => Number(b.amount || 0) - Number(a.amount || 0))[0];
+      return `
+        ${renderMobileSectionAnchor()}<div class="toolbar"><div class="section-title"><h2>Troškovi</h2><p>Brzi unos svakodnevne potrošnje bez kompliciranja.</p></div></div>
+        <div class="card"><h3>Brzi unos troška</h3><form id="quickExpenseForm" class="quick-add"><input name="name" placeholder="Naziv troška" required><select name="categoryId">${categoryOptions()}</select><input name="amount" type="number" step="0.01" min="0" placeholder="Iznos" required><input name="date" type="date" value="${todayForInputInCurrentMonth()}"><select name="paymentMethod"><option value="cash">Cash</option><option value="kartica">Kartica</option></select><input name="note" placeholder="Bilješka"><button class="btn" type="submit">Spremi</button></form></div>
+        ${renderMobileSectionAnchor()}<div class="toolbar"><div class="filters"><select data-action="expense-filter-category"><option value="all">Sve kategorije</option>${categoryOptions(state.ui.expenseFilterCategory)}</select><select data-action="expense-filter-payment"><option value="all">Svi načini plaćanja</option><option value="cash" ${state.ui.expenseFilterPayment === 'cash' ? 'selected' : ''}>Cash</option><option value="kartica" ${state.ui.expenseFilterPayment === 'kartica' ? 'selected' : ''}>Kartica</option></select></div><div class="filters"><div class="pill">Potrošeno: <strong>${money(total)}</strong></div><div class="pill">Unosa: <strong>${month.expenses.length}</strong></div></div></div>
+        <div class="split">
+          <div class="card"><div class="table-wrap">${filtered.length ? `<table><thead><tr><th>Datum</th><th>Naziv</th><th>Kategorija</th><th>Način</th><th>Iznos</th><th>Bilješka</th><th>Akcije</th></tr></thead><tbody>${filtered.map(item => `<tr><td>${formatDate(item.date)}</td><td><strong>${item.name}</strong></td><td>${categoryName(item.categoryId)}</td><td>${item.paymentMethod}</td><td>${money(item.amount)}</td><td>${item.note || '—'}</td><td><button class="btn ghost" data-action="delete-expense" data-id="${item.id}">Obriši</button></td></tr>`).join('')}</tbody></table>` : emptyState('Još nemaš dodanih troškova za ovaj mjesec.', 'Upiši prvi trošak i odmah će ući u rashode i analitiku.')}</div></div>
+          <div class="stack">
+            <div class="card"><h3>Mini pregled</h3><div class="summary-list"><div class="summary-item"><div class="dot"></div><div>Ukupno potrošeno ovaj mjesec: <strong>${money(total)}</strong>.</div></div><div class="summary-item"><div class="dot mauve"></div><div>Najveći pojedinačni trošak: <strong>${maxExpense ? `${maxExpense.name} · ${money(maxExpense.amount)}` : 'nema još podataka'}</strong>.</div></div><div class="summary-item"><div class="dot sage"></div><div>Prosječni trošak po unosu: <strong>${month.expenses.length ? money(total / month.expenses.length) : money(0)}</strong>.</div></div></div></div>
+            <div class="card"><h3>Budžeti po kategorijama</h3>${renderBudgetOverview(state.currentMonth, 6)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function subscriptionState(item) {
+      if (item.cancelNote?.trim()) return { label: 'Za provjeriti', tone: 'warn' };
+      return { label: 'Aktivna', tone: 'sage' };
+    }
+
+    function upcomingBillsSorted(monthId = state.currentMonth) {
+      return getMonth(monthId).bills.filter(b => !b.isPaid).sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || ''));
+    }
+
+    function renderSubscriptions() {
+      const month = getMonth();
+      const filtered = month.subscriptions.filter(item => {
+        const f = state.ui.subscriptionFilter;
+        if (f === 'all') return true;
+        if (f === 'cancel') return item.cancelNote?.trim();
+        return true;
+      });
+      const total = subscriptionActualChargedThisMonth(state.currentMonth);
+      const baseline = subscriptionMonthlyEquivalentTotal(state.currentMonth);
+      const cancelCount = month.subscriptions.filter(x => x.cancelNote?.trim()).length;
+      const topSub = [...month.subscriptions].sort((a, b) => Number(b.amount || 0) - Number(a.amount || 0))[0];
+      return `
+        ${renderMobileSectionAnchor()}<div class="toolbar"><div class="section-title"><h2>Pretplate</h2><p>Netflix, Spotify i druge redovne pretplate koje se automatski prenose u novi mjesec.</p></div><button class="btn" data-action="open-subscription-modal">Dodaj pretplatu</button></div>
+        <div class="grid-3">
+          ${statCard('Naplaćeno ovaj mjesec', total, 'Stvarni trošak koji pada u ovaj mjesec', 'mauve')}
+          ${statCard('Kad rasporediš po mjesecima', baseline, 'Ovo ti daje jednostavniji osjećaj koliko te pretplate opterećuju kroz godinu.', 'rose')}
+          <div class="card accent-warn"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;"><div class="stat-label">Za provjeriti</div><span class="badge warn">Upozorenje</span></div><div class="stat-value">${cancelCount}</div><div class="stat-help">Pretplate uz koje si dodala napomenu za otkazivanje</div></div>
+        </div>
+        <div class="summary-strip"><div class="mini-stat"><span class="small-note">Najveća pretplata</span><strong>${topSub ? `${topSub.name} · ${money(topSub.amount)}` : '—'}</strong></div><div class="mini-stat"><span class="small-note">Prosjek po pretplati</span><strong>${month.subscriptions.length ? money(baseline / month.subscriptions.length) : money(0)}</strong></div><div class="mini-stat"><span class="small-note">Podsjetnik</span><strong>${cancelCount ? `${cancelCount} za pregled` : 'Sve djeluju uredno'}</strong></div></div>
+        ${renderMobileSectionAnchor()}<div class="toolbar"><div class="filters"><button class="chip ${state.ui.subscriptionFilter === 'all' ? 'active' : ''}" data-filter-subscription="all">Sve</button><button class="chip ${state.ui.subscriptionFilter === 'cancel' ? 'active' : ''}" data-filter-subscription="cancel">Za provjeriti / otkazati</button></div></div>
+        <div class="card"><div class="table-wrap">${filtered.length ? `<table><thead><tr><th>Naziv</th><th>Status</th><th>Kategorija</th><th>Iznos</th><th>Ciklus</th><th>Datum pretplate</th><th>Bilješka za otkazivanje</th><th>Akcije</th></tr></thead><tbody>${filtered.map(item => { const status = subscriptionState(item); return `<tr><td><strong>${item.name}</strong></td><td>${badge(status.label, status.tone)}</td><td>${categoryName(item.categoryId)}</td><td>${money(item.amount)}</td><td>${billingCycleLabel(item.billingCycle)}${item.billingCycle !== 'monthly' ? `<div class="small-note">Kad rasporediš kroz mjesece: ${money(subscriptionMonthlyEquivalent(item))}</div>` : ''}</td><td>${formatDate(item.renewalDate)}</td><td>${item.cancelNote || item.note || '—'}</td><td><button class="btn secondary" data-action="edit-subscription" data-id="${item.id}">Uredi</button> <button class="btn ghost" data-action="delete-subscription" data-id="${item.id}">Obriši</button></td></tr>`; }).join('')}</tbody></table>` : emptyState('Još nemaš dodanih pretplata.', 'Dodaj Netflix, Spotify i ostale subscription troškove koje želiš pratiti odvojeno.')}</div></div>
+      `;
+    }
+
+    function renderBills() {
+      const month = getMonth();
+      const filtered = month.bills.filter(item => {
+        const f = state.ui.billFilter;
+        if (f === 'all') return true;
+        if (f === 'paid') return item.isPaid;
+        if (f === 'unpaid') return !item.isPaid;
+        if (f === 'fixed') return item.isFixed;
+        if (f === 'upcoming') return !item.isPaid;
+        return true;
+      });
+      const paidTotal = month.bills.filter(b => b.isPaid).reduce((s, b) => s + Number(b.actualAmount || b.expectedAmount || 0), 0);
+      const unpaidTotal = month.bills.filter(b => !b.isPaid).reduce((s, b) => s + Number(b.expectedAmount || 0), 0);
+      const fixedBillsTotal = month.bills.filter(b => b.isFixed).reduce((s, b) => s + Number(b.expectedAmount || 0), 0);
+      const nextOpen = upcomingBillsSorted()[0];
+      const overdueCount = month.bills.filter(b => !b.isPaid && b.dueDate && b.dueDate < todayIso()).length;
+      return `
+        ${renderMobileSectionAnchor()}<div class="toolbar"><div class="section-title"><h2>Računi i obaveze</h2><p>Odvojeno od svakodnevnih troškova, s logikom dospijeća i plaćanja.</p></div><button class="btn" data-action="open-bill-modal">Dodaj račun</button></div>
+        <div class="grid-4">
+          ${statCard('Ukupno obaveze', month.bills.reduce((s, b) => s + Number(b.expectedAmount || 0), 0), 'Planirano za ovaj mjesec', 'mauve')}
+          ${statCard('Plaćeno', paidTotal, 'Ulazi u rashode', 'sage')}
+          ${statCard('Neplaćeno', unpaidTotal, `${month.bills.filter(b => !b.isPaid).length} aktivnih računa`, 'warn')}
+          ${statCard('Fiksne obaveze', fixedBillsTotal, 'Ukupno fiksnih računa koji se prenose dalje', 'rose')}
+        </div>
+        <div class="summary-strip"><div class="mini-stat"><span class="small-note">Sljedeće dospijeće</span><strong>${nextOpen ? `${nextOpen.name} · ${formatDate(nextOpen.dueDate)}` : 'Nema otvorenih računa'}</strong></div><div class="mini-stat"><span class="small-note">Neplaćeni računi</span><strong>${overdueCount ? `${overdueCount} nakon roka` : 'Nema računa nakon roka'}</strong></div><div class="mini-stat"><span class="small-note">Plaćeno ovaj mjesec</span><strong>${money(paidTotal)}</strong></div></div>
+        ${nextOpen || overdueCount ? `<div class="card" style="margin-bottom:16px;"><h3>Na što obratiti pažnju</h3><div class="soft-list">${overdueCount ? `<div class="soft-item"><span>Računi kojima je prošao rok</span><strong>${overdueCount}</strong></div>` : ''}${nextOpen ? `<div class="soft-item"><span>Najbliže dospijeće</span><strong>${nextOpen.name} · ${formatDate(nextOpen.dueDate)}</strong></div>` : ''}</div></div>` : ''}
+        ${renderMobileSectionAnchor()}<div class="toolbar"><div class="filters">${filterChip('all', 'Svi', state.ui.billFilter)}${filterChip('paid', 'Plaćeni', state.ui.billFilter)}${filterChip('unpaid', 'Neplaćeni', state.ui.billFilter)}${filterChip('fixed', 'Fiksni', state.ui.billFilter)}${filterChip('upcoming', 'Dospijeva uskoro', state.ui.billFilter)}</div></div>
+        <div class="card"><div class="table-wrap">${filtered.length ? `<table><thead><tr><th>Naziv</th><th>Kategorija</th><th>Dospijeće</th><th>Predviđeno</th><th>Stvarno</th><th>Fiksni</th><th>Status</th><th>Datum plaćanja</th><th>Akcije</th></tr></thead><tbody>${filtered.map(item => { const overdue = !item.isPaid && item.dueDate && item.dueDate < todayIso(); const statusBadge = item.isPaid ? badge('Plaćeno', 'sage') : overdue ? badge('Nakon roka', 'warn') : badge('Otvoreno', 'mauve'); return `<tr><td><strong>${item.name}</strong></td><td>${categoryName(item.categoryId)}</td><td>${formatDate(item.dueDate)}</td><td>${money(item.expectedAmount)}</td><td><input type="number" step="0.01" min="0" value="${item.actualAmount || ''}" data-action="bill-actual-amount" data-id="${item.id}" placeholder="upiši stvarni iznos"></td><td>${item.isFixed ? badge('Fiksni', 'mauve') : '—'}</td><td>${statusBadge}</td><td>${item.paidDate ? formatDate(item.paidDate) : '—'}</td><td><button class="btn secondary" data-action="toggle-bill-paid" data-id="${item.id}">${item.isPaid ? 'Vrati na neplaćeno' : 'Označi plaćeno'}</button> <button class="btn secondary" data-action="edit-bill" data-id="${item.id}">Uredi</button> <button class="btn ghost" data-action="delete-bill" data-id="${item.id}">Obriši</button></td></tr>`; }).join('')}</tbody></table>` : emptyState('Nema računa za prikaz.', 'Dodaj račune i obaveze koje imaju datum dospijeća.')}</div></div>
+      `;
+    }
+
+    function renderSavings() {
+      const goals = state.savingsGoals.filter(g => g.isActive !== false);
+      return `
+        ${renderMobileSectionAnchor()}<div class="toolbar"><div class="section-title"><h2>Štednja</h2><p>Prati više ciljeva odjednom i vidi ideš li dobrim tempom.</p></div><button class="btn" data-action="open-goal-modal">Dodaj cilj štednje</button></div>
+        ${goals.length ? `<div class="grid-2">${goals.map(goal => { const saved = getGoalSavedTotal(goal.id); const target = Number(goal.targetAmount || 0); const remaining = Math.max(0, target - saved); const monthsLeft = monthDistanceInclusive(state.currentMonth, goal.targetMonth); const needed = remaining > 0 && monthsLeft > 0 ? remaining / monthsLeft : 0; const record = ensureContribution(state.currentMonth, goal.id); const onTrack = Number(goal.monthlyPlannedAmount || 0) >= needed; return `<div class="card accent-mauve"><div style="display:flex;justify-content:space-between;gap:10px;align-items:start;"><div><h3>${goal.name}</h3><div class="small-note">Rok: ${goal.targetMonth || 'bez roka'}</div></div><div>${goal.isPriority ? badge('Prioritet', 'rose') : ''}</div></div><div class="grid-2" style="margin-top:10px;"><div><div class="stat-label">Ušteđeno</div><div class="stat-value">${money(saved)}</div></div><div><div class="stat-label">Nedostaje</div><div class="stat-value">${money(remaining)}</div></div></div><div class="progress"><span style="width:${target ? Math.min(100, (saved / target) * 100) : 0}%"></span></div><div class="small-note" style="margin-top:10px;">Planirani mjesečni iznos: ${money(goal.monthlyPlannedAmount || 0)} · Potreban tempo: ${money(needed)}</div><div class="small-note" style="margin-top:6px;">Status: ${remaining <= 0 ? 'Cilj ostvaren' : onTrack ? 'Na dobrom putu' : 'Kasniš za planom'}</div><div class="two-col-form" style="margin-top:14px;"><div class="field"><label>Uplata ovaj mjesec</label><input type="number" step="0.01" min="0" value="${record.depositedAmount || ''}" data-action="goal-deposit-amount" data-id="${goal.id}"></div><div class="field"><label>Označi uplatu</label><select data-action="goal-deposit-toggle" data-id="${goal.id}"><option value="false" ${!record.isDeposited ? 'selected' : ''}>Nije uplaćeno</option><option value="true" ${record.isDeposited ? 'selected' : ''}>Uplaćeno</option></select></div></div></div>`; }).join('')}</div>` : `<div class="card">${emptyState('Dodaj prvi cilj štednje.', 'Možeš voditi više ciljeva odjednom: putovanje, crni fond, edukacija ili nešto sasvim tvoje.')}</div>`}
+      `;
+    }
+
+    function renderLoans() {
+      const loans = state.loans.filter(l => l.isActive !== false);
+      return `
+        ${renderMobileSectionAnchor()}<div class="toolbar"><div class="section-title"><h2>Krediti</h2><p>Praćenje mjesečnih rata i ukupnog preostalog iznosa.</p></div><button class="btn" data-action="open-loan-modal">Dodaj kredit</button></div>
+        ${loans.length ? `<div class="grid-2">${loans.map(loan => { const remaining = getLoanRemaining(loan.id); const payment = getLoanPayment(state.currentMonth, loan.id); const progress = loan.initialRemainingAmount ? Math.min(100, ((Number(loan.initialRemainingAmount || 0) - remaining) / Number(loan.initialRemainingAmount || 1)) * 100) : 0; return `<div class="card accent-warn"><div style="display:flex;justify-content:space-between;gap:10px;align-items:start;"><div><h3>${loan.name}</h3><div class="small-note">Dospijeće: svaki mjesec ${loan.dueDay}. u mjesecu</div></div><div>${payment?.isPaid ? badge('Plaćeno', 'sage') : badge('Nije plaćeno', 'warn')}</div></div><div class="grid-2" style="margin-top:10px;"><div><div class="stat-label">Preostalo</div><div class="stat-value">${money(remaining)}</div></div><div><div class="stat-label">Mjesečna rata</div><div class="stat-value">${money(loan.monthlyInstallment)}</div></div></div><div class="progress"><span style="width:${progress}%"></span></div><div class="small-note" style="margin-top:10px;">Otplaćeno ${Math.round(progress)}% od početnog iznosa.</div><div class="two-col-form" style="margin-top:14px;"><div class="field"><label>Stvarna rata ovaj mjesec</label><input type="number" step="0.01" min="0" value="${payment?.actualInstallment || ''}" data-action="loan-payment-amount" data-id="${loan.id}"></div><div class="field"><label>Status rate</label><select data-action="loan-payment-toggle" data-id="${loan.id}"><option value="false" ${!payment?.isPaid ? 'selected' : ''}>Nije plaćeno</option><option value="true" ${payment?.isPaid ? 'selected' : ''}>Plaćeno</option></select></div></div></div>`; }).join('')}</div>` : `<div class="card">${emptyState('Još nemaš dodanih kredita.', 'Dodaj kredit ako želiš pratiti rate, kalendar dospijeća i ukupan napredak otplate.')}</div>`}
+      `;
+    }
+
+    function renderCalendar() {
+      const monthId = state.currentMonth;
+      const [year, month] = monthId.split('-').map(Number);
+      const firstDay = new Date(year, month - 1, 1);
+      const lastDay = new Date(year, month, 0);
+      const startOffset = (firstDay.getDay() + 6) % 7;
+      const daysInMonth = lastDay.getDate();
+      const cells = [];
+      for (let i = 0; i < startOffset; i++) cells.push({ outside: true, label: '', items: [] });
+      for (let day = 1; day <= daysInMonth; day++) {
+        const iso = `${monthId}-${String(day).padStart(2, '0')}`;
+        cells.push({ outside: false, label: day, items: calendarItemsForDate(iso) });
+      }
+      while (cells.length % 7 !== 0) cells.push({ outside: true, label: '', items: [] });
+      return `
+        ${renderMobileSectionAnchor()}<div class="toolbar"><div class="section-title"><h2>Kalendar</h2><p>Financijski pregled računa, pretplata i rata kredita po danima.</p></div></div>
+        <div class="card"><div class="calendar-grid">${['Pon', 'Uto', 'Sri', 'Čet', 'Pet', 'Sub', 'Ned'].map(day => `<div class="calendar-head">${day}</div>`).join('')}${cells.map(cell => `<div class="day ${cell.outside ? 'muted-day' : ''}"><div class="day-number">${cell.label || ''}</div><div class="day-items">${cell.items.map(item => `<div class="cal-item ${item.isPaid ? 'paid' : item.overdue ? 'overdue' : ''}">${item.name}<br><strong>${money(item.amount)}</strong></div>`).join('')}</div></div>`).join('')}</div></div>
+      `;
+    }
+
+    function calendarItemsForDate(isoDate) {
+      const month = getMonth();
+      const subscriptionItems = month.subscriptions.filter(s => s.renewalDate === isoDate).map(s => ({ name: s.name, amount: Number(s.amount || 0), isPaid: true, overdue: false }));
+      const billItems = month.bills.filter(b => b.dueDate === isoDate).map(b => ({ name: b.name, amount: Number(b.expectedAmount || 0), isPaid: b.isPaid, overdue: !b.isPaid && new Date(isoDate) < new Date(new Date().toDateString()) }));
+      const loanItems = month.loanPayments.map(payment => {
+        const loan = state.loans.find(l => l.id === payment.loanId);
+        if (!loan) return null;
+        const due = `${state.currentMonth}-${String(loan.dueDay || 1).padStart(2, '0')}`;
+        if (due !== isoDate) return null;
+        return { name: loan.name, amount: Number(payment.expectedInstallment || 0), isPaid: payment.isPaid, overdue: !payment.isPaid && new Date(isoDate) < new Date(new Date().toDateString()) };
+      }).filter(Boolean);
+      return [...subscriptionItems, ...billItems, ...loanItems];
+    }
+
+    function render503020() {
+      const data = calculate503020();
+      const rows = [
+        { key: 'needs', label: 'Potrebe', rec: data.recommended.needs, act: data.actual.needs },
+        { key: 'wants', label: 'Želje', rec: data.recommended.wants, act: data.actual.wants },
+        { key: 'savings', label: 'Štednja / otplata', rec: data.recommended.savings, act: data.actual.savings },
+      ];
+      return `
+        ${renderMobileSectionAnchor()}<div class="toolbar"><div class="section-title"><h2>50/30/20</h2><p>Jednostavna usporedba preporučenog omjera i tvog stvarnog stanja ovaj mjesec.</p></div></div>
+        <div class="grid-2"><div class="card"><h3>Kako ovo pravilo radi</h3><div class="summary-list"><div class="summary-item"><div class="dot sage"></div><div>50% prihoda ide na potrebe.</div></div><div class="summary-item"><div class="dot"></div><div>30% prihoda ide na želje.</div></div><div class="summary-item"><div class="dot mauve"></div><div>20% ide na štednju i otplatu dugova.</div></div></div></div><div class="card"><h3>Brzi zaključak</h3><div class="summary-list">${rows.map(r => `<div class="summary-item"><div class="dot ${r.key === 'needs' ? 'sage' : r.key === 'wants' ? '' : 'mauve'}"></div><div>${r.label}: preporučeno ${money(r.rec)}, stvarno ${money(r.act)}.</div></div>`).join('')}</div></div></div>
+        <div class="card"><div class="table-wrap"><table><thead><tr><th>Kategorija</th><th>Preporučeno</th><th>Stvarno</th><th>Odstupanje</th></tr></thead><tbody>${rows.map(r => `<tr><td><strong>${r.label}</strong></td><td>${money(r.rec)}</td><td>${money(r.act)}</td><td>${money(r.act - r.rec)}</td></tr>`).join('')}</tbody></table></div></div>
+      `;
+    }
+
+    function renderCompare() {
+      const monthIds = getAllMonthIds();
+      const a = state.ui.compareMonthA || state.currentMonth;
+      const b = state.ui.compareMonthB || state.currentMonth;
+      const A = monthTotals(a);
+      const B = monthTotals(b);
+      const catA = spendingByCategory(a)[0];
+      const catB = spendingByCategory(b)[0];
+      const compareRows = [
+        ['Prihodi', A.income, B.income],
+        ['Rashodi', A.totalExpenses, B.totalExpenses],
+        ['Preostalo', A.income - A.totalExpenses, B.income - B.totalExpenses],
+        ['Štednja', A.savingsThisMonth, B.savingsThisMonth],
+        ['Neplaćene obaveze', getUnpaidBills(a).reduce((s, bill) => s + Number(bill.expectedAmount || 0), 0), getUnpaidBills(b).reduce((s, bill) => s + Number(bill.expectedAmount || 0), 0)],
+      ];
+      return `
+        ${renderMobileSectionAnchor()}<div class="toolbar"><div class="section-title"><h2>Statistika</h2><p>Usporedi mjesece i primijeti što raste, pada ili se poboljšava.</p></div></div>
+        <div class="card"><div class="filters"><select data-action="compare-a">${monthIds.map(id => `<option value="${id}" ${a === id ? 'selected' : ''}>${capitalize(monthLabel(id))}</option>`).join('')}</select><select data-action="compare-b">${monthIds.map(id => `<option value="${id}" ${b === id ? 'selected' : ''}>${capitalize(monthLabel(id))}</option>`).join('')}</select></div></div>
+        <div class="grid-2"><div class="card"><h3>Usporedba 2 mjeseca</h3><div class="table-wrap"><table><thead><tr><th>Metrika</th><th>${capitalize(monthLabel(a))}</th><th>${capitalize(monthLabel(b))}</th></tr></thead><tbody>${compareRows.map(([label, va, vb]) => `<tr><td><strong>${label}</strong></td><td>${money(va)}</td><td>${money(vb)}</td></tr>`).join('')}<tr><td><strong>Top kategorija</strong></td><td>${catA ? `${catA.name} · ${money(catA.amount)}` : '—'}</td><td>${catB ? `${catB.name} · ${money(catB.amount)}` : '—'}</td></tr></tbody></table></div></div><div class="card"><h3>Kratki zaključci</h3><div class="summary-list">${comparisonInsights(a, b).map(t => `<div class="summary-item"><div class="dot"></div><div>${t}</div></div>`).join('')}</div></div></div>
+      `;
+    }
+
+    function comparisonInsights(a, b) {
+      const A = monthTotals(a);
+      const B = monthTotals(b);
+      const items = [];
+      const diffExp = B.totalExpenses - A.totalExpenses;
+      const diffInc = B.income - A.income;
+      if (diffExp > 0) items.push(`U drugom mjesecu rashodi su viši za ${money(diffExp)}.`);
+      else if (diffExp < 0) items.push(`U drugom mjesecu rashodi su niži za ${money(Math.abs(diffExp))}.`);
+      if (diffInc > 0) items.push(`Prihodi su porasli za ${money(diffInc)}.`);
+      else if (diffInc < 0) items.push(`Prihodi su manji za ${money(Math.abs(diffInc))}.`);
+      const leftA = A.income - A.totalExpenses;
+      const leftB = B.income - B.totalExpenses;
+      if (leftB > leftA) items.push('Preostalo stanje izgleda bolje u drugom mjesecu.');
+      if (leftB < leftA) items.push('U drugom mjesecu ostaje manje slobodnog prostora u budžetu.');
+      if (!items.length) items.push('Kad bude više podataka, ovdje ćeš vidjeti jasnije promjene između mjeseci.');
+      return items.slice(0, 4);
+    }
+
+    function renderSettings() {
+      return `
+        ${renderMobileSectionAnchor()}<div class="toolbar"><div class="section-title"><h2>Postavke</h2><p>Valuta, kategorije, backup i osnovne postavke prikaza.</p></div></div>
+        <div class="grid-2"><div class="card"><h3>Osnovne postavke</h3><div class="settings-list"><div class="field"><label>Valuta</label><select data-action="currency-select">${['EUR', 'KM', 'RSD'].map(v => `<option value="${v}" ${state.settings.currency === v ? 'selected' : ''}>${v}</option>`).join('')}</select></div><div class="field"><label>Prikaz 50/30/20 taba</label><select data-action="toggle-503020"><option value="true" ${state.settings.show503020Tab ? 'selected' : ''}>Uključen</option><option value="false" ${!state.settings.show503020Tab ? 'selected' : ''}>Isključen</option></select></div></div></div><div class="card"><h3>Backup podataka</h3><div class="settings-actions"><button class="btn" data-action="export-json">Export JSON</button><label class="btn secondary" for="importFile">Import JSON</label><input id="importFile" type="file" accept="application/json" hidden></div><p class="small-note" style="margin-top:12px;">Podaci se automatski spremaju lokalno u browseru. Export koristiš kao sigurnosni backup.</p></div></div>
+        <div class="grid-2"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;"><h3>Kategorije</h3><button class="btn secondary" data-action="open-category-modal">Dodaj kategoriju</button></div><div class="table-wrap"><table><thead><tr><th>Naziv</th><th>Grupa</th><th>Budžet ovaj mjesec</th><th>Status</th><th>Akcije</th></tr></thead><tbody>${state.categories.map(cat => { const planned = Number(getBudgetForCategory(state.currentMonth, cat.id) || 0); const actual = categorySpend(state.currentMonth, cat.id); const status = getBudgetStatus(actual, planned); return `<tr><td><strong>${cat.name}</strong></td><td>${badge(cat.groupType === 'needs' ? 'Potrebe' : cat.groupType === 'wants' ? 'Želje' : 'Neutralno', cat.groupType === 'needs' ? 'sage' : cat.groupType === 'wants' ? 'rose' : 'neutral')}</td><td><input type="number" step="0.01" min="0" value="${planned || ''}" data-action="budget-input" data-id="${cat.id}"></td><td>${budgetStatusBadge(status)}</td><td><button class="btn secondary" data-action="edit-category" data-id="${cat.id}">Uredi</button> ${cat.isDefault ? '' : `<button class="btn ghost" data-action="delete-category" data-id="${cat.id}">Obriši</button>`}</td></tr>`; }).join('')}</tbody></table></div></div><div class="card"><h3>Brza pomoć</h3><div class="summary-list"><div class="summary-item"><div class="dot sage"></div><div>Obični troškovi odmah ulaze u rashode.</div></div><div class="summary-item"><div class="dot"></div><div>Pretplate mogu biti mjesečne, kvartalne ili godišnje. U rashode ulaze kad se stvarno naplate.</div></div><div class="summary-item"><div class="dot mauve"></div><div>Računi i rate kredita ulaze u rashode tek kad ih označiš plaćenima.</div></div><div class="summary-item"><div class="dot warn"></div><div>Štednja se računa samo po stvarno unesenim uplatama.</div></div></div></div></div>
+      `;
+    }
+
+    function bindGlobalEvents() {
+      document.querySelectorAll('[data-tab]').forEach(btn => btn.onclick = () => { state.selectedTab = btn.dataset.tab; rerender(); });
+      document.querySelectorAll('[data-action="prev-month"]').forEach(btn => btn.onclick = () => changeMonth(-1));
+      document.querySelectorAll('[data-action="next-month"]').forEach(btn => btn.onclick = () => changeMonth(1));
+      wireActions();
+    }
+
+    function wireActions() {
+      on('[data-action="open-income-modal"]', () => openIncomeModal());
+      on('[data-action="open-subscription-modal"]', () => openSubscriptionModal());
+      on('[data-action="open-bill-modal"]', () => openBillModal());
+      on('[data-action="open-goal-modal"]', () => openGoalModal());
+      on('[data-action="open-loan-modal"]', () => openLoanModal());
+      on('[data-action="open-category-modal"]', () => openCategoryModal());
+      on('[data-action="currency-select"]', el => { state.settings.currency = el.value; rerender(); }, 'change');
+      on('[data-action="toggle-503020"]', el => { state.settings.show503020Tab = el.value === 'true'; if (!state.settings.show503020Tab && state.selectedTab === 'rule503020') state.selectedTab = 'dashboard'; rerender(); }, 'change');
+      on('[data-action="expense-filter-category"]', el => { state.ui.expenseFilterCategory = el.value; rerender(); }, 'change');
+      on('[data-action="expense-filter-payment"]', el => { state.ui.expenseFilterPayment = el.value; rerender(); }, 'change');
+      on('[data-action="compare-a"]', el => { state.ui.compareMonthA = el.value; rerender(); }, 'change');
+      on('[data-action="compare-b"]', el => { state.ui.compareMonthB = el.value; rerender(); }, 'change');
+      document.querySelectorAll('[data-filter-bill]').forEach(btn => btn.onclick = () => { state.ui.billFilter = btn.dataset.filterBill; rerender(); });
+      document.querySelectorAll('[data-filter-subscription]').forEach(btn => btn.onclick = () => { state.ui.subscriptionFilter = btn.dataset.filterSubscription; rerender(); });
+      document.querySelectorAll('[data-action="delete-income"]').forEach(btn => btn.onclick = () => { removeById(getMonth().incomes, btn.dataset.id); rerender(); showToast('Prihod je obrisan.'); });
+      document.querySelectorAll('[data-action="edit-income"]').forEach(btn => btn.onclick = () => openIncomeModal(btn.dataset.id));
+      document.querySelectorAll('[data-action="delete-expense"]').forEach(btn => btn.onclick = () => { removeById(getMonth().expenses, btn.dataset.id); rerender(); showToast('Trošak je obrisan.'); });
+      document.querySelectorAll('[data-action="delete-subscription"]').forEach(btn => btn.onclick = () => { removeById(getMonth().subscriptions, btn.dataset.id); rerender(); showToast('Pretplata je obrisana.'); });
+      document.querySelectorAll('[data-action="edit-subscription"]').forEach(btn => btn.onclick = () => openSubscriptionModal(btn.dataset.id));
+      document.querySelectorAll('[data-action="delete-bill"]').forEach(btn => btn.onclick = () => { removeById(getMonth().bills, btn.dataset.id); rerender(); showToast('Račun je obrisan.'); });
+      document.querySelectorAll('[data-action="toggle-bill-paid"]').forEach(btn => btn.onclick = () => toggleBillPaid(btn.dataset.id));
+      document.querySelectorAll('[data-action="edit-bill"]').forEach(btn => btn.onclick = () => openBillModal(btn.dataset.id));
+      document.querySelectorAll('[data-action="bill-actual-amount"]').forEach(input => input.onchange = () => updateBillActualAmount(input.dataset.id, input.value));
+      document.querySelectorAll('[data-action="goal-deposit-amount"]').forEach(input => input.onchange = () => { const rec = ensureContribution(state.currentMonth, input.dataset.id); rec.depositedAmount = Number(input.value || 0); rerender(); });
+      document.querySelectorAll('[data-action="goal-deposit-toggle"]').forEach(select => select.onchange = () => { const rec = ensureContribution(state.currentMonth, select.dataset.id); rec.isDeposited = select.value === 'true'; rerender(); });
+      document.querySelectorAll('[data-action="loan-payment-amount"]').forEach(input => input.onchange = () => { const pay = getLoanPayment(state.currentMonth, input.dataset.id); pay.actualInstallment = Number(input.value || 0); rerender(); });
+      document.querySelectorAll('[data-action="loan-payment-toggle"]').forEach(select => select.onchange = () => { const pay = getLoanPayment(state.currentMonth, select.dataset.id); pay.isPaid = select.value === 'true'; pay.paidDate = pay.isPaid ? todayIso() : ''; rerender(); });
+      document.querySelectorAll('[data-action="budget-input"]').forEach(input => input.onchange = () => setCategoryBudget(input.dataset.id, input.value));
+      document.querySelectorAll('[data-action="delete-category"]').forEach(btn => btn.onclick = () => deleteCategory(btn.dataset.id));
+      document.querySelectorAll('[data-action="edit-category"]').forEach(btn => btn.onclick = () => openEditCategoryModal(btn.dataset.id));
+      on('[data-action="export-json"]', exportAppData);
+      const importInput = document.getElementById('importFile');
+      if (importInput) importInput.onchange = importAppData;
+      const quickForm = document.getElementById('quickExpenseForm');
+      if (quickForm) quickForm.onsubmit = handleQuickExpense;
+    }
+
+    function on(selector, handler, event = 'click') {
+      document.querySelectorAll(selector).forEach(el => el.addEventListener(event, () => handler(el)));
+    }
+
+    function changeMonth(offset) {
+      state.currentMonth = getAdjacentMonthId(state.currentMonth, offset);
+      ensureMonthExists(state, state.currentMonth);
+      if (!getAllMonthIds().includes(state.ui.compareMonthA)) state.ui.compareMonthA = state.currentMonth;
+      if (!getAllMonthIds().includes(state.ui.compareMonthB)) state.ui.compareMonthB = state.currentMonth;
+      rerender();
+    }
+
+    function removeById(arr, id) {
+      const idx = arr.findIndex(x => x.id === id);
+      if (idx >= 0) arr.splice(idx, 1);
+    }
+
+    function toggleBillPaid(id) {
+      const bill = getMonth().bills.find(b => b.id === id);
+      if (!bill) return;
+      bill.isPaid = !bill.isPaid;
+      bill.paidDate = bill.isPaid ? todayIso() : '';
+      rerender();
+      showToast(bill.isPaid ? 'Račun je označen kao plaćen.' : 'Račun je vraćen na neplaćeno.');
+    }
+
+    function updateBillActualAmount(id, value) {
+      const bill = getMonth().bills.find(b => b.id === id);
+      if (!bill) return;
+      bill.actualAmount = value === '' ? '' : Number(value || 0);
+      rerender();
+      showToast('Stvarni iznos računa je spremljen.');
+    }
+
+    function setCategoryBudget(categoryId, value) {
+      const month = getMonth();
+      let record = month.categoryBudgets.find(b => b.categoryId === categoryId);
+      if (!record) {
+        record = { id: uid(), monthId: state.currentMonth, categoryId, plannedAmount: 0 };
+        month.categoryBudgets.push(record);
+      }
+      record.plannedAmount = Number(value || 0);
+      rerender();
+    }
+
+    function deleteCategory(id) {
+      const month = getMonth();
+      if (month.expenses.some(e => e.categoryId === id) || month.subscriptions.some(s => s.categoryId === id) || month.bills.some(b => b.categoryId === id)) {
+        showToast('Ovu kategoriju prvo treba maknuti sa stavki koje je koriste.');
+        return;
+      }
+      removeById(state.categories, id);
+      month.categoryBudgets = month.categoryBudgets.filter(b => b.categoryId !== id);
+      rerender();
+    }
+
+    function handleQuickExpense(e) {
+      e.preventDefault();
+      const data = new FormData(e.target);
+      getMonth().expenses.unshift({
+        id: uid(), monthId: state.currentMonth, name: data.get('name'), categoryId: data.get('categoryId'), amount: Number(data.get('amount') || 0), date: data.get('date') || todayIso(), paymentMethod: data.get('paymentMethod'), note: data.get('note') || '', createdAt: nowIso(),
+      });
+      e.target.reset();
+      rerender();
+      showToast('Trošak je spremljen.');
+    }
+
+    function openIncomeModal(id = null) {
+      const item = id ? getMonth().incomes.find(x => x.id === id) : null;
+      openModal(`
+        <div class="modal-header"><div><h3>${item ? 'Uredi prihod' : 'Dodaj prihod'}</h3><p class="muted">Fiksni prihodi se prenose u sljedeći mjesec.</p></div><button class="icon-btn" data-close-modal>×</button></div>
+        <form id="incomeForm"><div class="two-col-form"><div class="field"><label>Naziv</label><input name="name" required value="${item?.name || ''}"></div><div class="field"><label>Iznos</label><input name="amount" type="number" step="0.01" min="0" required value="${item?.amount || ''}"></div><div class="field"><label>Fiksni prihod</label><select name="isFixed"><option value="false" ${!item?.isFixed ? 'selected' : ''}>Ne</option><option value="true" ${item?.isFixed ? 'selected' : ''}>Da</option></select></div><div class="field"><label>Aktivan ovaj mjesec</label><select name="isActive"><option value="true" ${item?.isActive !== false ? 'selected' : ''}>Da</option><option value="false" ${item?.isActive === false ? 'selected' : ''}>Ne</option></select></div></div><div class="field" style="margin-top:12px;"><label>Bilješka</label><textarea name="note">${item?.note || ''}</textarea></div><div class="modal-actions"><button type="button" class="btn secondary" data-close-modal>Zatvori</button><button class="btn" type="submit">Spremi</button></div></form>
+      `);
+      document.getElementById('incomeForm').onsubmit = e => {
+        e.preventDefault();
+        const data = new FormData(e.target);
+        const payload = { id: item?.id || uid(), monthId: state.currentMonth, name: data.get('name'), amount: Number(data.get('amount') || 0), isFixed: data.get('isFixed') === 'true', isActive: data.get('isActive') === 'true', note: data.get('note') || '', createdAt: item?.createdAt || nowIso() };
+        if (item) Object.assign(item, payload); else getMonth().incomes.unshift(payload);
+        closeModal(); rerender(); showToast(item ? 'Prihod je ažuriran.' : 'Prihod je dodan.');
+      };
+    }
+
+    function openSubscriptionModal(id = null) {
+      const month = getMonth();
+      const item = id ? month.subscriptions.find(x => x.id === id) : null;
+      openModal(`
+        <div class="modal-header"><div><h3>${item ? 'Uredi pretplatu' : 'Dodaj pretplatu'}</h3><p class="muted">Pretplata može biti mjesečna, kvartalna ili godišnja. U rashode ulazi kad se stvarno naplaćuje, a u uvide ulazi i mjesečni ekvivalent.</p></div><button class="icon-btn" data-close-modal>×</button></div>
+        <form id="subscriptionForm"><div class="two-col-form"><div class="field"><label>Naziv</label><input name="name" required value="${item?.name || ''}"></div><div class="field"><label>Kategorija</label><select name="categoryId">${categoryOptions(item?.categoryId || '')}</select></div><div class="field"><label>Iznos naplate</label><input type="number" step="0.01" min="0" name="amount" required value="${item?.amount || ''}"></div><div class="field"><label>Datum pretplate</label><input type="date" name="renewalDate" required value="${item?.renewalDate || todayForInputInCurrentMonth()}"></div><div class="field"><label>Ciklus naplate</label><select name="billingCycle"><option value="monthly" ${(item?.billingCycle || 'monthly') === 'monthly' ? 'selected' : ''}>Mjesečno</option><option value="quarterly" ${item?.billingCycle === 'quarterly' ? 'selected' : ''}>Kvartalno</option><option value="yearly" ${item?.billingCycle === 'yearly' ? 'selected' : ''}>Godišnje</option></select></div><div class="field"><label>Mjesec naplate</label><select name="billingMonth"><option value="">Automatski iz datuma</option>${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}" ${String(item?.billingMonth || '') === String(i + 1) ? 'selected' : ''}>${new Date(2026, i, 1).toLocaleDateString('hr-HR', { month: 'long' })}</option>`).join('')}</select></div></div><div class="field" style="margin-top:12px;"><label>Napomena</label><textarea name="note">${item?.note || ''}</textarea></div><div class="field" style="margin-top:12px;"><label>Napomena ako želiš otkazati</label><textarea name="cancelNote">${item?.cancelNote || ''}</textarea></div><div class="modal-actions"><button type="button" class="btn secondary" data-close-modal>Zatvori</button><button class="btn" type="submit">Spremi</button></div></form>
+      `);
+      document.getElementById('subscriptionForm').onsubmit = e => {
+        e.preventDefault();
+        const data = new FormData(e.target);
+        const payload = { id: item?.id || uid(), monthId: state.currentMonth, name: data.get('name'), categoryId: data.get('categoryId'), amount: Number(data.get('amount') || 0), renewalDate: data.get('renewalDate') || todayForInputInCurrentMonth(), billingCycle: data.get('billingCycle') || 'monthly', billingMonth: data.get('billingMonth') || '', note: data.get('note') || '', cancelNote: data.get('cancelNote') || '', isActive: true, createdAt: item?.createdAt || nowIso() };
+        if (item) Object.assign(item, payload); else month.subscriptions.unshift(payload);
+        closeModal(); rerender(); showToast(item ? 'Pretplata je ažurirana.' : 'Pretplata je dodana.');
+      };
+    }
+
+    function openBillModal(id = null) {
+      const item = id ? getMonth().bills.find(x => x.id === id) : null;
+      openModal(`
+        <div class="modal-header"><div><h3>${item ? 'Uredi račun' : 'Dodaj račun'}</h3><p class="muted">Račun ulazi u rashode tek kad ga označiš kao plaćen.</p></div><button class="icon-btn" data-close-modal>×</button></div>
+        <form id="billForm"><div class="two-col-form"><div class="field"><label>Naziv</label><input name="name" required value="${item?.name || ''}"></div><div class="field"><label>Kategorija</label><select name="categoryId">${categoryOptions(item?.categoryId || '')}</select></div><div class="field"><label>Datum dospijeća</label><input type="date" name="dueDate" value="${item?.dueDate || todayForInputInCurrentMonth()}" required></div><div class="field"><label>Predviđeni iznos</label><input type="number" step="0.01" min="0" name="expectedAmount" required value="${item?.expectedAmount || ''}"></div><div class="field"><label>Stvarni iznos</label><input type="number" step="0.01" min="0" name="actualAmount" value="${item?.actualAmount || ''}"></div><div class="field"><label>Fiksni račun</label><select name="isFixed"><option value="false" ${!item?.isFixed ? 'selected' : ''}>Ne</option><option value="true" ${item?.isFixed ? 'selected' : ''}>Da</option></select></div></div><div class="field" style="margin-top:12px;"><label>Bilješka</label><textarea name="note">${item?.note || ''}</textarea></div><div class="modal-actions"><button type="button" class="btn secondary" data-close-modal>Zatvori</button><button class="btn" type="submit">Spremi</button></div></form>
+      `);
+      document.getElementById('billForm').onsubmit = e => {
+        e.preventDefault();
+        const data = new FormData(e.target);
+        const payload = { id: item?.id || uid(), monthId: state.currentMonth, name: data.get('name'), categoryId: data.get('categoryId'), dueDate: data.get('dueDate'), expectedAmount: Number(data.get('expectedAmount') || 0), actualAmount: data.get('actualAmount') ? Number(data.get('actualAmount')) : '', isFixed: data.get('isFixed') === 'true', isPaid: item?.isPaid || false, paidDate: item?.paidDate || '', note: data.get('note') || '', carriedFromPreviousMonth: item?.carriedFromPreviousMonth || false, createdAt: item?.createdAt || nowIso() };
+        if (item) Object.assign(item, payload); else getMonth().bills.unshift(payload);
+        closeModal(); rerender(); showToast(item ? 'Račun je ažuriran.' : 'Račun je dodan.');
+      };
+    }
+
+    function openGoalModal() {
+      openModal(`
+        <div class="modal-header"><div><h3>Dodaj cilj štednje</h3><p class="muted">Možeš pratiti više ciljeva i stvarne mjesečne uplate.</p></div><button class="icon-btn" data-close-modal>×</button></div>
+        <form id="goalForm"><div class="two-col-form"><div class="field"><label>Naziv cilja</label><input name="name" required></div><div class="field"><label>Ciljani iznos</label><input type="number" step="0.01" min="0" name="targetAmount" required></div><div class="field"><label>Ciljni mjesec</label><input type="month" name="targetMonth"></div><div class="field"><label>Već ušteđeno</label><input type="number" step="0.01" min="0" name="initialSavedAmount"></div><div class="field"><label>Planirani mjesečni iznos</label><input type="number" step="0.01" min="0" name="monthlyPlannedAmount"></div><div class="field"><label>Prioritet</label><select name="isPriority"><option value="false">Ne</option><option value="true">Da</option></select></div></div><div class="field" style="margin-top:12px;"><label>Bilješka</label><textarea name="note"></textarea></div><div class="modal-actions"><button type="button" class="btn secondary" data-close-modal>Zatvori</button><button class="btn" type="submit">Spremi</button></div></form>
+      `);
+      document.getElementById('goalForm').onsubmit = e => {
+        e.preventDefault();
+        const data = new FormData(e.target);
+        state.savingsGoals.unshift({ id: uid(), name: data.get('name'), targetAmount: Number(data.get('targetAmount') || 0), targetMonth: data.get('targetMonth') || '', initialSavedAmount: Number(data.get('initialSavedAmount') || 0), monthlyPlannedAmount: Number(data.get('monthlyPlannedAmount') || 0), isPriority: data.get('isPriority') === 'true', isActive: true, note: data.get('note') || '', createdAt: nowIso() });
+        closeModal(); rerender(); showToast('Cilj štednje je dodan.');
+      };
+    }
+
+    function openLoanModal() {
+      openModal(`
+        <div class="modal-header"><div><h3>Dodaj kredit</h3><p class="muted">Mjesečne rate se prate po mjesecima i ulaze u rashode tek kad su plaćene.</p></div><button class="icon-btn" data-close-modal>×</button></div>
+        <form id="loanForm"><div class="two-col-form"><div class="field"><label>Naziv</label><input name="name" required></div><div class="field"><label>Preostalo za vratiti</label><input type="number" step="0.01" min="0" name="initialRemainingAmount" required></div><div class="field"><label>Mjesečna rata</label><input type="number" step="0.01" min="0" name="monthlyInstallment" required></div><div class="field"><label>Dan dospijeća u mjesecu</label><input type="number" min="1" max="31" name="dueDay" required></div></div><div class="field" style="margin-top:12px;"><label>Bilješka</label><textarea name="note"></textarea></div><div class="modal-actions"><button type="button" class="btn secondary" data-close-modal>Zatvori</button><button class="btn" type="submit">Spremi</button></div></form>
+      `);
+      document.getElementById('loanForm').onsubmit = e => {
+        e.preventDefault();
+        const data = new FormData(e.target);
+        const loan = { id: uid(), name: data.get('name'), initialRemainingAmount: Number(data.get('initialRemainingAmount') || 0), monthlyInstallment: Number(data.get('monthlyInstallment') || 0), dueDay: Number(data.get('dueDay') || 1), isActive: true, note: data.get('note') || '', createdAt: nowIso() };
+        state.loans.unshift(loan);
+        Object.keys(state.months).forEach(monthId => ensureLoanPaymentEntries(state, monthId));
+        closeModal(); rerender(); showToast('Kredit je dodan.');
+      };
+    }
+
+    function openCategoryModal() {
+      openModal(`
+        <div class="modal-header"><div><h3>Dodaj kategoriju</h3><p class="muted">Svaka kategorija pripada grupi radi 50/30/20 logike.</p></div><button class="icon-btn" data-close-modal>×</button></div>
+        <form id="categoryForm"><div class="two-col-form"><div class="field"><label>Naziv kategorije</label><input name="name" required></div><div class="field"><label>Grupa</label><select name="groupType"><option value="needs">Potrebe</option><option value="wants">Želje</option><option value="neutral">Neutralno</option></select></div></div><div class="modal-actions"><button type="button" class="btn secondary" data-close-modal>Zatvori</button><button class="btn" type="submit">Spremi</button></div></form>
+      `);
+      document.getElementById('categoryForm').onsubmit = e => {
+        e.preventDefault();
+        const data = new FormData(e.target);
+        state.categories.push({ id: uid(), name: data.get('name'), groupType: data.get('groupType'), isDefault: false, createdAt: nowIso() });
+        closeModal(); rerender(); showToast('Kategorija je dodana.');
+      };
+    }
+
+    function openEditCategoryModal(id) {
+      const category = state.categories.find(cat => cat.id === id);
+      if (!category) return;
+      openModal(`
+        <div class="modal-header"><div><h3>Uredi naziv kategorije</h3><p class="muted">Možeš promijeniti naziv kategorije. Grupa ostaje ista radi 50/30/20 logike.</p></div><button class="icon-btn" data-close-modal>×</button></div>
+        <form id="editCategoryForm"><div class="field"><label>Naziv kategorije</label><input name="name" required value="${category.name}"></div><div class="field" style="margin-top:12px;"><label>Grupa</label><input value="${category.groupType === 'needs' ? 'Potrebe' : category.groupType === 'wants' ? 'Želje' : 'Neutralno'}" disabled></div><div class="modal-actions"><button type="button" class="btn secondary" data-close-modal>Zatvori</button><button class="btn" type="submit">Spremi</button></div></form>
+      `);
+      document.getElementById('editCategoryForm').onsubmit = e => {
+        e.preventDefault();
+        const data = new FormData(e.target);
+        category.name = String(data.get('name') || '').trim() || category.name;
+        closeModal();
+        rerender();
+        showToast('Naziv kategorije je ažuriran.');
+      };
+    }
+
+    function openModal(content) {
+      const backdrop = document.getElementById('modalBackdrop');
+      backdrop.innerHTML = `<div class="modal">${content}</div>`;
+      backdrop.classList.add('open');
+      backdrop.querySelectorAll('[data-close-modal]').forEach(btn => btn.onclick = closeModal);
+      backdrop.onclick = e => { if (e.target === backdrop) closeModal(); };
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modalBackdrop');
+      backdrop.classList.remove('open');
+      backdrop.innerHTML = '';
+    }
+
+    function showToast(message) {
+      const wrap = document.getElementById('toastWrap');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = message;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 2400);
+    }
+
+    function exportAppData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `planella-backup-${state.currentMonth}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('Podaci su izvezeni.');
+    }
+
+    function importAppData(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = normalizeAppData(JSON.parse(reader.result));
+          if (!parsed || !parsed.months || !parsed.settings) throw new Error('Neispravan backup');
+          state = parsed;
+          ensureMonthExists(state, state.currentMonth || monthIdFromDate());
+          rerender();
+          showToast('Backup je uspješno učitan.');
+        } catch (err) {
+          console.error(err);
+          showToast('Import nije uspio. Provjeri JSON datoteku.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function categoryOptions(selected = '') {
+      return state.categories.map(cat => `<option value="${cat.id}" ${selected === cat.id ? 'selected' : ''}>${cat.name}</option>`).join('');
+    }
+
+    function badge(text, tone = 'neutral') {
+      return `<span class="badge ${tone}">${text}</span>`;
+    }
+
+    function filterChip(id, label, active) {
+      return `<button class="chip ${active === id ? 'active' : ''}" data-filter-bill="${id}">${label}</button>`;
+    }
+
+    function emptyState(title, description) {
+      return `<div class="empty"><strong>${title}</strong><div style="margin-top:8px;">${description}</div></div>`;
+    }
+
+    function capitalize(str) {
+      return str ? str.charAt(0).toUpperCase() + str.slice(1) : '';
+    }
+
+    function runSelfChecks() {
+      const oldState = normalizeAppData({ currentMonth: '2026-04', settings: { currency: 'EUR' }, months: { '2026-04': { incomes: [], expenses: [], bills: [] } } });
+      console.assert(Array.isArray(oldState.months['2026-04'].subscriptions), 'subscriptions mora postojati nakon migracije');
+      console.assert(Array.isArray(oldState.months['2026-04'].loanPayments), 'loanPayments mora postojati nakon migracije');
+      const m = createEmptyMonth('2026-05');
+      console.assert(Array.isArray(m.subscriptions) && m.subscriptions.length === 0, 'novi mjesec mora imati subscriptions niz');
+      const temp = normalizeAppData({ currentMonth: '2026-06', months: {} });
+      ensureMonthExists(temp, '2026-06');
+      temp.months['2026-06'].subscriptions.unshift({ id: 's1', name: 'Netflix', amount: 10, renewalDate: '2026-06-10', categoryId: 'cat' });
+      console.assert(temp.months['2026-06'].subscriptions.length === 1, 'dodavanje pretplate ne smije pucati');
+      const loopState = normalizeAppData({ currentMonth: '2026-07', loans: [{ id: 'l1', name: 'Kredit', monthlyInstallment: 100, initialRemainingAmount: 1000, dueDay: 15, isActive: true }], months: {} });
+      ensureMonthExists(loopState, '2026-07');
+      console.assert(loopState.months['2026-07'].loanPayments.length === 1, 'loan payment entry treba nastati bez stack overflowa');
+      let passed = true;
+      try { ensureMonthExists(loopState, '2026-07'); } catch (e) { passed = false; }
+      console.assert(passed, 'ponovni ensureMonthExists ne smije baciti grešku');
+      console.assert(safePercent(50, 200) === 25, 'safePercent treba vratiti točan postotak');
+      console.assert(safePercent(50, 0) === 0, 'safePercent treba sigurno vratiti 0 kad nema baze');
+      console.assert(monthHasMeaningfulData('2026-07') === true, 'monthHasMeaningfulData treba prepoznati mjesec s podacima');
+      console.assert(subscriptionState({ cancelNote: 'otkazati' }).label === 'Za provjeriti', 'subscriptionState treba označiti pretplatu za provjeru');
+      console.assert(Number(subscriptionMonthlyEquivalent({ amount: 120, billingCycle: 'yearly' }).toFixed(2)) === 10, 'godišnja pretplata treba dati točan mjesečni ekvivalent');
+      console.assert(isSubscriptionChargedThisMonth({ amount: 120, billingCycle: 'yearly', billingMonth: '4' }, '2026-04') === true, 'godišnja pretplata treba biti naplaćena u odabranom mjesecu');
+      console.assert(isSubscriptionChargedThisMonth({ amount: 120, billingCycle: 'yearly', billingMonth: '4' }, '2026-05') === false, 'godišnja pretplata ne smije biti naplaćena u drugim mjesecima');
+      console.assert(getBudgetStatus(120, 100).tone === 'over', 'budget status over mora raditi');
+      console.assert(typeof statCard === 'function', 'statCard helper mora postojati');
+      console.assert(typeof renderDashboardHighlights === 'function', 'renderDashboardHighlights helper mora postojati');
+      console.assert(typeof renderMonthSummary === 'function', 'renderMonthSummary helper mora postojati');
+      console.assert(typeof renderMobileSectionAnchor === 'function', 'mobile helper mora postojati');
+      console.assert(typeof renderIncomes === 'function', 'renderIncomes helper mora postojati');
+      console.assert(typeof renderExpenses === 'function', 'renderExpenses helper mora postojati');
+      console.assert(typeof openEditCategoryModal === 'function', 'openEditCategoryModal helper mora postojati');
+      console.assert(([{ expectedAmount: 20, isFixed: true }, { expectedAmount: 30, isFixed: true }, { expectedAmount: 50, isFixed: false }].filter(b => b.isFixed).reduce((s, b) => s + Number(b.expectedAmount || 0), 0)) === 50, 'fiksne obaveze trebaju zbrajati iznos fiksnih računa');
+      console.assert(moveDateToMonthKeepingDay('2026-04-12', '2026-05') === '2026-05-12', 'datum se treba prenijeti u novi mjesec sa istim danom');
+      console.assert(moveDateToMonthKeepingDay('2026-01-31', '2026-02') === '2026-02-28', 'datum se treba sigurno odrezati na zadnji dan kraćeg mjeseca');
+      const carryState = normalizeAppData({
+        currentMonth: '2026-04',
+        months: {
+          '2026-04': {
+            subscriptions: [{ id: 'sub1', name: 'Spotify', amount: 10, renewalDate: '2026-04-12', billingCycle: 'monthly', isActive: true }],
+            bills: [{ id: 'bill1', name: 'Internet', expectedAmount: 25, dueDate: '2026-04-30', isFixed: true }]
+          }
+        }
+      });
+      ensureMonthExists(carryState, '2026-05');
+      console.assert(carryState.months['2026-05'].subscriptions[0]?.renewalDate === '2026-05-12', 'mjesečna pretplata treba dobiti datum u novom mjesecu');
+      console.assert(carryState.months['2026-05'].bills[0]?.dueDate === '2026-05-30', 'fiksni račun treba dobiti datum u novom mjesecu');
+      console.assert(carryState.months['2026-05'].bills[0]?.isPaid === false, 'preneseni fiksni račun u novom mjesecu mora biti neplaćen');
+      console.assert(carryState.months['2026-05'].bills[0]?.paidDate === '', 'preneseni fiksni račun u novom mjesecu mora imati prazan paidDate');
+      console.assert(carryState.months['2026-05'].bills[0]?.actualAmount === '', 'preneseni fiksni račun u novom mjesecu mora imati prazan actualAmount');
+      const migratedState = normalizeAppData({
+        currentMonth: '2026-05',
+        months: {
+          '2026-05': {
+            subscriptions: [{ id: 'sub2', name: 'Spotify', amount: 10, renewalDate: '2026-04-12', billingCycle: 'monthly', createdFromTemplate: true }],
+            bills: [{ id: 'bill2', name: 'Internet', expectedAmount: 25, dueDate: '2026-04-30', carriedFromPreviousMonth: true }]
+          }
+        }
+      });
+      console.assert(migratedState.months['2026-05'].subscriptions[0]?.renewalDate === '2026-05-12', 'retro migracija treba popraviti stari datum pretplate');
+      console.assert(migratedState.months['2026-05'].bills[0]?.dueDate === '2026-05-30', 'retro migracija treba popraviti stari datum računa');
+      const migratedBill = normalizeAppData({
+        currentMonth: '2026-05',
+        months: {
+          '2026-05': {
+            bills: [{ id: 'bill3', name: 'Internet', expectedAmount: 25, dueDate: '2026-04-30', carriedFromPreviousMonth: true, isPaid: true, paidDate: '2026-04-29', actualAmount: 25 }]
+          }
+        }
+      }).months['2026-05'].bills[0];
+      console.assert(migratedBill.isPaid === false, 'retro migracija treba vratiti preneseni račun na neplaćeno');
+      console.assert(migratedBill.paidDate === '', 'retro migracija treba očistiti datum plaćanja prenesenog računa');
+      console.assert(migratedBill.actualAmount === '', 'retro migracija treba očistiti stvarni iznos prenesenog računa');
+      const migratedBillSameMonthDate = normalizeAppData({
+        currentMonth: '2026-05',
+        months: {
+          '2026-05': {
+            bills: [{ id: 'bill4', name: 'Voda', expectedAmount: 18, dueDate: '2026-05-12', carriedFromPreviousMonth: true, isPaid: true, paidDate: '2026-05-03', actualAmount: 18 }]
+          }
+        }
+      }).months['2026-05'].bills[0];
+      console.assert(migratedBillSameMonthDate.isPaid === false, 'retro fix mora raditi i kad je datum već u ispravnom mjesecu');
+      console.assert(migratedBillSameMonthDate.paidDate === '', 'retro fix mora očistiti paidDate i kad je datum već ispravan');
+      console.assert(migratedBillSameMonthDate.actualAmount === '', 'retro fix mora očistiti actualAmount i kad je datum već ispravan');
+      console.assert(typeof migrateCarriedForwardDates === 'function', 'migrateCarriedForwardDates helper mora postojati');
+      console.assert(typeof resetCarriedForwardBill === 'function', 'resetCarriedForwardBill helper mora postojati');
+    }
+
+
+    // === CONSOLE POLYFILL ===
+    if (!window.console) window.console = {};
+    if (typeof console.assert !== 'function') {
+      console.assert = function(condition, msg) { if (!condition) console.error && console.error('Assertion failed: ' + msg); };
+    }
+
+    // === ONBOARDING ===
+    function initOnboarding() {
+      const overlay = document.getElementById('onboardingOverlay');
+      if (!overlay) return;
+      const seen = localStorage.getItem('planella-demo-onboarded-v1');
+      if (!seen) {
+        overlay.classList.remove('hidden');
+        document.getElementById('onboardingDismiss').addEventListener('click', function() {
+          overlay.classList.add('hidden');
+          localStorage.setItem('planella-demo-onboarded-v1', '1');
+        });
+      }
+    }
+    setTimeout(initOnboarding, 100);
+
+    renderApp();
+  </script>
+
+  <!-- ONBOARDING -->
+  <div id="onboardingOverlay" class="onboarding-overlay hidden">
+    <div class="onboarding-box">
+      <div class="onboarding-logo">Planella<span>.</span></div>
+      <div class="onboarding-tagline">Smart Budget Planer</div>
+      <h2>Dobrodošla! 🌸</h2>
+      <p>Planella Budget Planer je tvoj osobni financijski asistent - pregledna aplikacija za praćenje prihoda, troškova, računa, pretplata, kredita i štednje, na jednom mjestu.</p>
+
+      <div class="onboarding-warning">
+        <strong>⚠️ Važno — pročitaj prije korištenja</strong>
+        <p>Ova aplikacija radi kao HTML datoteka u tvom pregledniku. To znači da se svi podaci čuvaju samo na tom uređaju, u memoriji preglednika. Tvoji podaci se automatski ne sinkroniziraju i neće se pojaviti na drugom uređaju ili drugom pregledniku.</p>
+      </div>
+
+      <div class="onboarding-steps">
+        <div class="onboarding-step">
+          <div class="onboarding-step-num">1</div>
+          <div class="onboarding-step-text">
+            <strong>Redovito exportaj podatke</strong>
+            <p>U kartici <em>Postavke</em> uvijek možeš izvesti (exportati) svoje podatke kao JSON datoteku. Pohrani je na sigurno mjesto ili u Google Drive.</p>
+          </div>
+        </div>
+        <div class="onboarding-step">
+          <div class="onboarding-step-num">2</div>
+          <div class="onboarding-step-text">
+            <strong>Backup = jedina sigurnost podataka</strong>
+            <p>Ako obrišeš cache preglednika, formatiš uređaj ili otvoriš app u drugom pregledniku — podaci neće biti tu. Eksportaj backup barem jednom tjedno!</p>
+          </div>
+        </div>
+        <div class="onboarding-step">
+          <div class="onboarding-step-num">3</div>
+          <div class="onboarding-step-text">
+            <strong>Promjena uređaja ili preglednika</strong>
+            <p>Na novom uređaju ili pregledniku otvori Planellu, idi u <em>Postavke → Uvezi podatke</em> i učitaj svoju JSON datoteku. Svi podaci će se automatski obnoviti.</p>
+          </div>
+        </div>
+        <div class="onboarding-step">
+          <div class="onboarding-step-num">4</div>
+          <div class="onboarding-step-text">
+            <strong>Krenimo! Počni s prihodima</strong>
+            <p>Unesi svoju plaću ili prihode u kartici <em>Prihodi</em>, potom dodaj fiksne račune u <em>Računi</em> i pretplate u <em>Pretplate</em>. Dashboard će odmah prikazati tvoj financijski pregled.</p>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn" id="onboardingDismiss" style="width:100%;justify-content:center;">Razumijem, krećemo! ✨</button>
+    </div>
+  </div>
+
+</body>
+</html>
