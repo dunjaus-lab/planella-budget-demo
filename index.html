@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Planella — Smart budget planner</title>
+  <title>Planella — Smart budget planner (DEMO)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -790,6 +790,209 @@
   <script>
     const STORAGE_KEY = 'planella-demo-v1';
 
+    const DEMO_DATA = {
+      currentMonth: '2026-04',
+      selectedTab: 'dashboard',
+      settings: {
+        currency: 'EUR',
+        show503020Tab: true,
+        createdAt: '2026-01-05T10:00:00.000Z',
+        updatedAt: '2026-04-10T10:00:00.000Z',
+      },
+      categories: [
+        { id: 'cat-hrana', name: 'Hrana', groupType: 'needs', isDefault: true, createdAt: '2026-01-05T10:00:00.000Z' },
+        { id: 'cat-stanovanje', name: 'Stanovanje', groupType: 'needs', isDefault: true, createdAt: '2026-01-05T10:00:00.000Z' },
+        { id: 'cat-rezije', name: 'Režije', groupType: 'needs', isDefault: true, createdAt: '2026-01-05T10:00:00.000Z' },
+        { id: 'cat-prijevoz', name: 'Prijevoz', groupType: 'needs', isDefault: true, createdAt: '2026-01-05T10:00:00.000Z' },
+        { id: 'cat-zdravlje', name: 'Zdravlje', groupType: 'needs', isDefault: true, createdAt: '2026-01-05T10:00:00.000Z' },
+        { id: 'cat-shopping', name: 'Shopping', groupType: 'wants', isDefault: true, createdAt: '2026-01-05T10:00:00.000Z' },
+        { id: 'cat-zabava', name: 'Zabava', groupType: 'wants', isDefault: true, createdAt: '2026-01-05T10:00:00.000Z' },
+        { id: 'cat-ljepota', name: 'Ljepota', groupType: 'wants', isDefault: true, createdAt: '2026-01-05T10:00:00.000Z' },
+        { id: 'cat-putovanja', name: 'Putovanja', groupType: 'wants', isDefault: true, createdAt: '2026-01-05T10:00:00.000Z' },
+        { id: 'cat-ostalo', name: 'Ostalo', groupType: 'neutral', isDefault: true, createdAt: '2026-01-05T10:00:00.000Z' },
+        { id: 'cat-odjeca', name: 'Odjeća', groupType: 'wants', isDefault: false, createdAt: '2026-01-05T10:00:00.000Z' },
+        { id: 'cat-pretplate', name: 'Pretplate', groupType: 'wants', isDefault: false, createdAt: '2026-01-05T10:00:00.000Z' },
+        { id: 'cat-djeca', name: 'Djeca', groupType: 'needs', isDefault: false, createdAt: '2026-01-05T10:00:00.000Z' },
+      ],
+      savingsGoals: [
+        { id: 'goal-odmor', name: 'Godišnji odmor - Italija', targetAmount: 1200, targetMonth: '2026-06', monthlyPlannedAmount: 200, initialSavedAmount: 0, isPriority: true, isActive: true, createdAt: '2026-01-05T10:00:00.000Z' },
+      ],
+      loans: [
+        { id: 'loan-stambeni', name: 'Stambeni kredit', monthlyInstallment: 450, initialRemainingAmount: 85000, dueDay: 15, isActive: true, createdAt: '2026-01-05T10:00:00.000Z' },
+      ],
+      months: {
+        '2026-01': {
+          id: '2026-01',
+          incomes: [
+            { id: 'demo-inc-01', monthId: '2026-01', name: 'Plaća', amount: 2500, isFixed: true, isActive: true, note: '', createdAt: '2026-01-05T10:00:00.000Z' },
+          ],
+          expenses: [
+            { id: 'demo-exp-01-1', monthId: '2026-01', name: 'Konzum - tjedna kupnja', categoryId: 'cat-hrana', amount: 85, date: '2026-01-07', paymentMethod: 'kartica', note: '', createdAt: '2026-01-07T10:00:00.000Z' },
+            { id: 'demo-exp-01-2', monthId: '2026-01', name: 'Lidl - namirnice', categoryId: 'cat-hrana', amount: 62, date: '2026-01-14', paymentMethod: 'kartica', note: '', createdAt: '2026-01-14T10:00:00.000Z' },
+            { id: 'demo-exp-01-3', monthId: '2026-01', name: 'Spar - kućne potrepštine', categoryId: 'cat-hrana', amount: 78, date: '2026-01-21', paymentMethod: 'kartica', note: '', createdAt: '2026-01-21T10:00:00.000Z' },
+            { id: 'demo-exp-01-4', monthId: '2026-01', name: 'Pekara + dostava', categoryId: 'cat-hrana', amount: 45, date: '2026-01-28', paymentMethod: 'gotovina', note: '', createdAt: '2026-01-28T10:00:00.000Z' },
+            { id: 'demo-exp-01-5', monthId: '2026-01', name: 'ZET mjesečna', categoryId: 'cat-prijevoz', amount: 53, date: '2026-01-03', paymentMethod: 'kartica', note: '', createdAt: '2026-01-03T10:00:00.000Z' },
+            { id: 'demo-exp-01-6', monthId: '2026-01', name: 'Gorivo', categoryId: 'cat-prijevoz', amount: 80, date: '2026-01-18', paymentMethod: 'kartica', note: '', createdAt: '2026-01-18T10:00:00.000Z' },
+            { id: 'demo-exp-01-7', monthId: '2026-01', name: 'Zara - zimska jakna', categoryId: 'cat-odjeca', amount: 89, date: '2026-01-12', paymentMethod: 'kartica', note: '', createdAt: '2026-01-12T10:00:00.000Z' },
+            { id: 'demo-exp-01-8', monthId: '2026-01', name: 'Frizer + manikura', categoryId: 'cat-ljepota', amount: 65, date: '2026-01-10', paymentMethod: 'gotovina', note: '', createdAt: '2026-01-10T10:00:00.000Z' },
+            { id: 'demo-exp-01-9', monthId: '2026-01', name: 'Igraonica + aktivnosti', categoryId: 'cat-djeca', amount: 120, date: '2026-01-15', paymentMethod: 'kartica', note: '', createdAt: '2026-01-15T10:00:00.000Z' },
+            { id: 'demo-exp-01-10', monthId: '2026-01', name: 'Školski pribor', categoryId: 'cat-djeca', amount: 55, date: '2026-01-08', paymentMethod: 'kartica', note: '', createdAt: '2026-01-08T10:00:00.000Z' },
+          ],
+          subscriptions: [
+            { id: 'demo-sub-01-1', monthId: '2026-01', name: 'Netflix', categoryId: 'cat-pretplate', amount: 9.99, renewalDate: '2026-01-05', billingCycle: 'monthly', billingMonth: '', isActive: true, note: '', cancelNote: '', createdAt: '2026-01-05T10:00:00.000Z' },
+            { id: 'demo-sub-01-2', monthId: '2026-01', name: 'Spotify', categoryId: 'cat-pretplate', amount: 5.99, renewalDate: '2026-01-10', billingCycle: 'monthly', billingMonth: '', isActive: true, note: '', cancelNote: '', createdAt: '2026-01-05T10:00:00.000Z' },
+          ],
+          bills: [
+            { id: 'demo-bill-01-1', monthId: '2026-01', name: 'Struja (HEP)', categoryId: 'cat-rezije', dueDate: '2026-01-20', expectedAmount: 65, actualAmount: 62, isFixed: true, isPaid: true, paidDate: '2026-01-18', note: '', createdAt: '2026-01-05T10:00:00.000Z' },
+            { id: 'demo-bill-01-2', monthId: '2026-01', name: 'Voda', categoryId: 'cat-rezije', dueDate: '2026-01-25', expectedAmount: 30, actualAmount: 28, isFixed: true, isPaid: true, paidDate: '2026-01-23', note: '', createdAt: '2026-01-05T10:00:00.000Z' },
+            { id: 'demo-bill-01-3', monthId: '2026-01', name: 'Plin', categoryId: 'cat-rezije', dueDate: '2026-01-15', expectedAmount: 85, actualAmount: 90, isFixed: true, isPaid: true, paidDate: '2026-01-14', note: 'Zima - veća potrošnja', createdAt: '2026-01-05T10:00:00.000Z' },
+          ],
+          categoryBudgets: [
+            { id: 'demo-bud-01-1', monthId: '2026-01', categoryId: 'cat-hrana', plannedAmount: 300 },
+            { id: 'demo-bud-01-2', monthId: '2026-01', categoryId: 'cat-prijevoz', plannedAmount: 150 },
+            { id: 'demo-bud-01-3', monthId: '2026-01', categoryId: 'cat-odjeca', plannedAmount: 100 },
+            { id: 'demo-bud-01-4', monthId: '2026-01', categoryId: 'cat-ljepota', plannedAmount: 80 },
+            { id: 'demo-bud-01-5', monthId: '2026-01', categoryId: 'cat-pretplate', plannedAmount: 50 },
+            { id: 'demo-bud-01-6', monthId: '2026-01', categoryId: 'cat-djeca', plannedAmount: 200 },
+          ],
+          savingsContributions: [
+            { id: 'demo-sav-01', goalId: 'goal-odmor', monthId: '2026-01', depositedAmount: 150, isDeposited: true, createdAt: '2026-01-25T10:00:00.000Z' },
+          ],
+          loanPayments: [
+            { id: 'demo-loan-01', loanId: 'loan-stambeni', monthId: '2026-01', expectedInstallment: 450, actualInstallment: 450, isPaid: true, paidDate: '2026-01-15', createdAt: '2026-01-15T10:00:00.000Z' },
+          ],
+          createdAt: '2026-01-05T10:00:00.000Z',
+          updatedAt: '2026-01-28T10:00:00.000Z',
+        },
+        '2026-02': {
+          id: '2026-02',
+          incomes: [
+            { id: 'demo-inc-02', monthId: '2026-02', name: 'Plaća', amount: 2500, isFixed: true, isActive: true, note: '', createdAt: '2026-02-05T10:00:00.000Z' },
+          ],
+          expenses: [
+            { id: 'demo-exp-02-1', monthId: '2026-02', name: 'Konzum - tjedna kupnja', categoryId: 'cat-hrana', amount: 90, date: '2026-02-06', paymentMethod: 'kartica', note: '', createdAt: '2026-02-06T10:00:00.000Z' },
+            { id: 'demo-exp-02-2', monthId: '2026-02', name: 'Lidl - namirnice', categoryId: 'cat-hrana', amount: 58, date: '2026-02-13', paymentMethod: 'kartica', note: '', createdAt: '2026-02-13T10:00:00.000Z' },
+            { id: 'demo-exp-02-3', monthId: '2026-02', name: 'Kaufland', categoryId: 'cat-hrana', amount: 72, date: '2026-02-20', paymentMethod: 'kartica', note: '', createdAt: '2026-02-20T10:00:00.000Z' },
+            { id: 'demo-exp-02-4', monthId: '2026-02', name: 'Dostava hrane', categoryId: 'cat-hrana', amount: 38, date: '2026-02-25', paymentMethod: 'kartica', note: '', createdAt: '2026-02-25T10:00:00.000Z' },
+            { id: 'demo-exp-02-5', monthId: '2026-02', name: 'ZET mjesečna', categoryId: 'cat-prijevoz', amount: 53, date: '2026-02-03', paymentMethod: 'kartica', note: '', createdAt: '2026-02-03T10:00:00.000Z' },
+            { id: 'demo-exp-02-6', monthId: '2026-02', name: 'Gorivo', categoryId: 'cat-prijevoz', amount: 75, date: '2026-02-15', paymentMethod: 'kartica', note: '', createdAt: '2026-02-15T10:00:00.000Z' },
+            { id: 'demo-exp-02-7', monthId: '2026-02', name: 'H&M - proljetna kolekcija', categoryId: 'cat-odjeca', amount: 130, date: '2026-02-10', paymentMethod: 'kartica', note: 'Probijen budžet', createdAt: '2026-02-10T10:00:00.000Z' },
+            { id: 'demo-exp-02-8', monthId: '2026-02', name: 'Kozmetika + frizer', categoryId: 'cat-ljepota', amount: 70, date: '2026-02-12', paymentMethod: 'gotovina', note: '', createdAt: '2026-02-12T10:00:00.000Z' },
+            { id: 'demo-exp-02-9', monthId: '2026-02', name: 'Vrtić + aktivnosti', categoryId: 'cat-djeca', amount: 180, date: '2026-02-05', paymentMethod: 'kartica', note: '', createdAt: '2026-02-05T10:00:00.000Z' },
+          ],
+          subscriptions: [
+            { id: 'demo-sub-02-1', monthId: '2026-02', name: 'Netflix', categoryId: 'cat-pretplate', amount: 9.99, renewalDate: '2026-02-05', billingCycle: 'monthly', billingMonth: '', isActive: true, note: '', cancelNote: '', createdAt: '2026-02-05T10:00:00.000Z' },
+            { id: 'demo-sub-02-2', monthId: '2026-02', name: 'Spotify', categoryId: 'cat-pretplate', amount: 5.99, renewalDate: '2026-02-10', billingCycle: 'monthly', billingMonth: '', isActive: true, note: '', cancelNote: '', createdAt: '2026-02-05T10:00:00.000Z' },
+          ],
+          bills: [
+            { id: 'demo-bill-02-1', monthId: '2026-02', name: 'Struja (HEP)', categoryId: 'cat-rezije', dueDate: '2026-02-20', expectedAmount: 65, actualAmount: 58, isFixed: true, isPaid: true, paidDate: '2026-02-19', note: '', createdAt: '2026-02-05T10:00:00.000Z' },
+            { id: 'demo-bill-02-2', monthId: '2026-02', name: 'Voda', categoryId: 'cat-rezije', dueDate: '2026-02-25', expectedAmount: 30, actualAmount: 30, isFixed: true, isPaid: true, paidDate: '2026-02-24', note: '', createdAt: '2026-02-05T10:00:00.000Z' },
+            { id: 'demo-bill-02-3', monthId: '2026-02', name: 'Plin', categoryId: 'cat-rezije', dueDate: '2026-02-15', expectedAmount: 85, actualAmount: 82, isFixed: true, isPaid: true, paidDate: '2026-02-14', note: '', createdAt: '2026-02-05T10:00:00.000Z' },
+          ],
+          categoryBudgets: [
+            { id: 'demo-bud-02-1', monthId: '2026-02', categoryId: 'cat-hrana', plannedAmount: 300 },
+            { id: 'demo-bud-02-2', monthId: '2026-02', categoryId: 'cat-prijevoz', plannedAmount: 150 },
+            { id: 'demo-bud-02-3', monthId: '2026-02', categoryId: 'cat-odjeca', plannedAmount: 100 },
+            { id: 'demo-bud-02-4', monthId: '2026-02', categoryId: 'cat-ljepota', plannedAmount: 80 },
+            { id: 'demo-bud-02-5', monthId: '2026-02', categoryId: 'cat-pretplate', plannedAmount: 50 },
+            { id: 'demo-bud-02-6', monthId: '2026-02', categoryId: 'cat-djeca', plannedAmount: 200 },
+          ],
+          savingsContributions: [
+            { id: 'demo-sav-02', goalId: 'goal-odmor', monthId: '2026-02', depositedAmount: 150, isDeposited: true, createdAt: '2026-02-25T10:00:00.000Z' },
+          ],
+          loanPayments: [
+            { id: 'demo-loan-02', loanId: 'loan-stambeni', monthId: '2026-02', expectedInstallment: 450, actualInstallment: 450, isPaid: true, paidDate: '2026-02-15', createdAt: '2026-02-15T10:00:00.000Z' },
+          ],
+          createdAt: '2026-02-05T10:00:00.000Z',
+          updatedAt: '2026-02-25T10:00:00.000Z',
+        },
+        '2026-03': {
+          id: '2026-03',
+          incomes: [
+            { id: 'demo-inc-03', monthId: '2026-03', name: 'Plaća', amount: 2500, isFixed: true, isActive: true, note: '', createdAt: '2026-03-05T10:00:00.000Z' },
+          ],
+          expenses: [
+            { id: 'demo-exp-03-1', monthId: '2026-03', name: 'Konzum - namirnice', categoryId: 'cat-hrana', amount: 95, date: '2026-03-05', paymentMethod: 'kartica', note: '', createdAt: '2026-03-05T10:00:00.000Z' },
+            { id: 'demo-exp-03-2', monthId: '2026-03', name: 'Lidl', categoryId: 'cat-hrana', amount: 65, date: '2026-03-12', paymentMethod: 'kartica', note: '', createdAt: '2026-03-12T10:00:00.000Z' },
+            { id: 'demo-exp-03-3', monthId: '2026-03', name: 'Spar + pekara', categoryId: 'cat-hrana', amount: 82, date: '2026-03-19', paymentMethod: 'kartica', note: '', createdAt: '2026-03-19T10:00:00.000Z' },
+            { id: 'demo-exp-03-4', monthId: '2026-03', name: 'Dostava + restoran', categoryId: 'cat-hrana', amount: 50, date: '2026-03-26', paymentMethod: 'kartica', note: '', createdAt: '2026-03-26T10:00:00.000Z' },
+            { id: 'demo-exp-03-5', monthId: '2026-03', name: 'ZET mjesečna', categoryId: 'cat-prijevoz', amount: 53, date: '2026-03-03', paymentMethod: 'kartica', note: '', createdAt: '2026-03-03T10:00:00.000Z' },
+            { id: 'demo-exp-03-6', monthId: '2026-03', name: 'Gorivo + parking', categoryId: 'cat-prijevoz', amount: 90, date: '2026-03-16', paymentMethod: 'kartica', note: '', createdAt: '2026-03-16T10:00:00.000Z' },
+            { id: 'demo-exp-03-7', monthId: '2026-03', name: 'Reserved - nova sezona', categoryId: 'cat-odjeca', amount: 140, date: '2026-03-08', paymentMethod: 'kartica', note: 'Opet probijen budžet', createdAt: '2026-03-08T10:00:00.000Z' },
+            { id: 'demo-exp-03-8', monthId: '2026-03', name: 'Kozmetika + tretman lica', categoryId: 'cat-ljepota', amount: 75, date: '2026-03-11', paymentMethod: 'gotovina', note: '', createdAt: '2026-03-11T10:00:00.000Z' },
+            { id: 'demo-exp-03-9', monthId: '2026-03', name: 'Vrtić', categoryId: 'cat-djeca', amount: 160, date: '2026-03-05', paymentMethod: 'kartica', note: '', createdAt: '2026-03-05T10:00:00.000Z' },
+            { id: 'demo-exp-03-10', monthId: '2026-03', name: 'Dječja odjeća', categoryId: 'cat-djeca', amount: 45, date: '2026-03-20', paymentMethod: 'kartica', note: '', createdAt: '2026-03-20T10:00:00.000Z' },
+          ],
+          subscriptions: [
+            { id: 'demo-sub-03-1', monthId: '2026-03', name: 'Netflix', categoryId: 'cat-pretplate', amount: 9.99, renewalDate: '2026-03-05', billingCycle: 'monthly', billingMonth: '', isActive: true, note: '', cancelNote: '', createdAt: '2026-03-05T10:00:00.000Z' },
+            { id: 'demo-sub-03-2', monthId: '2026-03', name: 'Spotify', categoryId: 'cat-pretplate', amount: 5.99, renewalDate: '2026-03-10', billingCycle: 'monthly', billingMonth: '', isActive: true, note: '', cancelNote: '', createdAt: '2026-03-05T10:00:00.000Z' },
+          ],
+          bills: [
+            { id: 'demo-bill-03-1', monthId: '2026-03', name: 'Struja (HEP)', categoryId: 'cat-rezije', dueDate: '2026-03-20', expectedAmount: 65, actualAmount: 55, isFixed: true, isPaid: true, paidDate: '2026-03-19', note: '', createdAt: '2026-03-05T10:00:00.000Z' },
+            { id: 'demo-bill-03-2', monthId: '2026-03', name: 'Voda', categoryId: 'cat-rezije', dueDate: '2026-03-25', expectedAmount: 30, actualAmount: 32, isFixed: true, isPaid: true, paidDate: '2026-03-24', note: '', createdAt: '2026-03-05T10:00:00.000Z' },
+            { id: 'demo-bill-03-3', monthId: '2026-03', name: 'Plin', categoryId: 'cat-rezije', dueDate: '2026-03-15', expectedAmount: 85, actualAmount: 70, isFixed: true, isPaid: true, paidDate: '2026-03-14', note: 'Proljeće - manja potrošnja', createdAt: '2026-03-05T10:00:00.000Z' },
+          ],
+          categoryBudgets: [
+            { id: 'demo-bud-03-1', monthId: '2026-03', categoryId: 'cat-hrana', plannedAmount: 300 },
+            { id: 'demo-bud-03-2', monthId: '2026-03', categoryId: 'cat-prijevoz', plannedAmount: 150 },
+            { id: 'demo-bud-03-3', monthId: '2026-03', categoryId: 'cat-odjeca', plannedAmount: 100 },
+            { id: 'demo-bud-03-4', monthId: '2026-03', categoryId: 'cat-ljepota', plannedAmount: 80 },
+            { id: 'demo-bud-03-5', monthId: '2026-03', categoryId: 'cat-pretplate', plannedAmount: 50 },
+            { id: 'demo-bud-03-6', monthId: '2026-03', categoryId: 'cat-djeca', plannedAmount: 200 },
+          ],
+          savingsContributions: [
+            { id: 'demo-sav-03', goalId: 'goal-odmor', monthId: '2026-03', depositedAmount: 150, isDeposited: true, createdAt: '2026-03-25T10:00:00.000Z' },
+          ],
+          loanPayments: [
+            { id: 'demo-loan-03', loanId: 'loan-stambeni', monthId: '2026-03', expectedInstallment: 450, actualInstallment: 450, isPaid: true, paidDate: '2026-03-15', createdAt: '2026-03-15T10:00:00.000Z' },
+          ],
+          createdAt: '2026-03-05T10:00:00.000Z',
+          updatedAt: '2026-03-26T10:00:00.000Z',
+        },
+        '2026-04': {
+          id: '2026-04',
+          incomes: [
+            { id: 'demo-inc-04', monthId: '2026-04', name: 'Plaća', amount: 2500, isFixed: true, isActive: true, note: '', createdAt: '2026-04-05T10:00:00.000Z' },
+          ],
+          expenses: [
+            { id: 'demo-exp-04-1', monthId: '2026-04', name: 'Konzum', categoryId: 'cat-hrana', amount: 80, date: '2026-04-04', paymentMethod: 'kartica', note: '', createdAt: '2026-04-04T10:00:00.000Z' },
+            { id: 'demo-exp-04-2', monthId: '2026-04', name: 'Lidl - namirnice', categoryId: 'cat-hrana', amount: 55, date: '2026-04-10', paymentMethod: 'kartica', note: '', createdAt: '2026-04-10T10:00:00.000Z' },
+            { id: 'demo-exp-04-3', monthId: '2026-04', name: 'Kaufland', categoryId: 'cat-hrana', amount: 68, date: '2026-04-17', paymentMethod: 'kartica', note: '', createdAt: '2026-04-17T10:00:00.000Z' },
+            { id: 'demo-exp-04-4', monthId: '2026-04', name: 'ZET mjesečna', categoryId: 'cat-prijevoz', amount: 53, date: '2026-04-02', paymentMethod: 'kartica', note: '', createdAt: '2026-04-02T10:00:00.000Z' },
+            { id: 'demo-exp-04-5', monthId: '2026-04', name: 'Gorivo', categoryId: 'cat-prijevoz', amount: 70, date: '2026-04-14', paymentMethod: 'kartica', note: '', createdAt: '2026-04-14T10:00:00.000Z' },
+            { id: 'demo-exp-04-6', monthId: '2026-04', name: 'Tenisice - sniženje', categoryId: 'cat-odjeca', amount: 65, date: '2026-04-08', paymentMethod: 'kartica', note: '', createdAt: '2026-04-08T10:00:00.000Z' },
+            { id: 'demo-exp-04-7', monthId: '2026-04', name: 'Frizer', categoryId: 'cat-ljepota', amount: 50, date: '2026-04-09', paymentMethod: 'gotovina', note: '', createdAt: '2026-04-09T10:00:00.000Z' },
+            { id: 'demo-exp-04-8', monthId: '2026-04', name: 'Vrtić', categoryId: 'cat-djeca', amount: 160, date: '2026-04-05', paymentMethod: 'kartica', note: '', createdAt: '2026-04-05T10:00:00.000Z' },
+          ],
+          subscriptions: [
+            { id: 'demo-sub-04-1', monthId: '2026-04', name: 'Netflix', categoryId: 'cat-pretplate', amount: 9.99, renewalDate: '2026-04-05', billingCycle: 'monthly', billingMonth: '', isActive: true, note: '', cancelNote: '', createdAt: '2026-04-05T10:00:00.000Z' },
+            { id: 'demo-sub-04-2', monthId: '2026-04', name: 'Spotify', categoryId: 'cat-pretplate', amount: 5.99, renewalDate: '2026-04-10', billingCycle: 'monthly', billingMonth: '', isActive: true, note: '', cancelNote: '', createdAt: '2026-04-05T10:00:00.000Z' },
+          ],
+          bills: [
+            { id: 'demo-bill-04-1', monthId: '2026-04', name: 'Struja (HEP)', categoryId: 'cat-rezije', dueDate: '2026-04-20', expectedAmount: 65, actualAmount: 48, isFixed: true, isPaid: true, paidDate: '2026-04-18', note: '', createdAt: '2026-04-05T10:00:00.000Z' },
+            { id: 'demo-bill-04-2', monthId: '2026-04', name: 'Voda', categoryId: 'cat-rezije', dueDate: '2026-04-25', expectedAmount: 30, actualAmount: 29, isFixed: true, isPaid: true, paidDate: '2026-04-23', note: '', createdAt: '2026-04-05T10:00:00.000Z' },
+            { id: 'demo-bill-04-3', monthId: '2026-04', name: 'Plin', categoryId: 'cat-rezije', dueDate: '2026-04-15', expectedAmount: 85, actualAmount: 55, isFixed: true, isPaid: true, paidDate: '2026-04-14', note: 'Travanj - minimalna potrošnja', createdAt: '2026-04-05T10:00:00.000Z' },
+          ],
+          categoryBudgets: [
+            { id: 'demo-bud-04-1', monthId: '2026-04', categoryId: 'cat-hrana', plannedAmount: 300 },
+            { id: 'demo-bud-04-2', monthId: '2026-04', categoryId: 'cat-prijevoz', plannedAmount: 150 },
+            { id: 'demo-bud-04-3', monthId: '2026-04', categoryId: 'cat-odjeca', plannedAmount: 100 },
+            { id: 'demo-bud-04-4', monthId: '2026-04', categoryId: 'cat-ljepota', plannedAmount: 80 },
+            { id: 'demo-bud-04-5', monthId: '2026-04', categoryId: 'cat-pretplate', plannedAmount: 50 },
+            { id: 'demo-bud-04-6', monthId: '2026-04', categoryId: 'cat-djeca', plannedAmount: 200 },
+          ],
+          savingsContributions: [
+            { id: 'demo-sav-04', goalId: 'goal-odmor', monthId: '2026-04', depositedAmount: 150, isDeposited: true, createdAt: '2026-04-10T10:00:00.000Z' },
+          ],
+          loanPayments: [
+            { id: 'demo-loan-04', loanId: 'loan-stambeni', monthId: '2026-04', expectedInstallment: 450, actualInstallment: 450, isPaid: true, paidDate: '2026-04-15', createdAt: '2026-04-15T10:00:00.000Z' },
+          ],
+          createdAt: '2026-04-05T10:00:00.000Z',
+          updatedAt: '2026-04-15T10:00:00.000Z',
+        },
+      },
+    };
+
     function uid() {
       return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
     }
@@ -1062,23 +1265,14 @@
     function ensureMonthExists(appState, monthId) {
       if (!appState.months[monthId]) {
         appState.months[monthId] = createEmptyMonth(monthId);
-      } else {
-        appState.months[monthId] = normalizeMonth(monthId, appState.months[monthId]);
-      }
-
-      const month = appState.months[monthId];
-      const isEmpty = month.incomes.length === 0
-        && month.subscriptions.length === 0
-        && month.bills.length === 0
-        && month.expenses.length === 0;
-
-      if (isEmpty) {
         const sourceMonth = findNearestMonthWithFixedItems(appState, monthId)
           || findNearestExistingMonth(appState, monthId);
         if (sourceMonth) {
           cloneFixedItemsToNewMonth(appState, sourceMonth, monthId);
           carryForwardBudgets(appState, sourceMonth, monthId);
         }
+      } else {
+        appState.months[monthId] = normalizeMonth(monthId, appState.months[monthId]);
       }
       ensureLoanPaymentEntries(appState, monthId);
       return appState.months[monthId];
@@ -1097,78 +1291,6 @@
 
     let state = initAppState();
 
-    function buildDemoState() {
-      const now = nowIso();
-      const catHrana = { id: 'demo-cat-hrana', name: 'Hrana', groupType: 'needs', isDefault: true, createdAt: now };
-      const catStan = { id: 'demo-cat-stan', name: 'Stanovanje', groupType: 'needs', isDefault: true, createdAt: now };
-      const catRezije = { id: 'demo-cat-rezije', name: 'Režije', groupType: 'needs', isDefault: true, createdAt: now };
-      const catPrijevoz = { id: 'demo-cat-prijevoz', name: 'Prijevoz', groupType: 'needs', isDefault: true, createdAt: now };
-      const catZdravlje = { id: 'demo-cat-zdravlje', name: 'Zdravlje', groupType: 'needs', isDefault: true, createdAt: now };
-      const catShopping = { id: 'demo-cat-shopping', name: 'Shopping', groupType: 'wants', isDefault: true, createdAt: now };
-      const catZabava = { id: 'demo-cat-zabava', name: 'Zabava', groupType: 'wants', isDefault: true, createdAt: now };
-      const catLjepota = { id: 'demo-cat-ljepota', name: 'Ljepota', groupType: 'wants', isDefault: true, createdAt: now };
-      const catPutovanja = { id: 'demo-cat-putovanja', name: 'Putovanja', groupType: 'wants', isDefault: true, createdAt: now };
-      const catOstalo = { id: 'demo-cat-ostalo', name: 'Ostalo', groupType: 'neutral', isDefault: true, createdAt: now };
-
-      const loanId = 'demo-loan-auto';
-
-      return normalizeAppData({
-        currentMonth: '2026-04',
-        selectedTab: 'dashboard',
-        settings: {
-          currency: 'EUR',
-          show503020Tab: true,
-          createdAt: now,
-          updatedAt: now,
-        },
-        categories: [catHrana, catStan, catRezije, catPrijevoz, catZdravlje, catShopping, catZabava, catLjepota, catPutovanja, catOstalo],
-        savingsGoals: [
-          { id: 'demo-goal-odmor', name: 'Godišnji odmor', targetAmount: 2000, deadline: '2026-08-01', isActive: true, createdAt: now },
-        ],
-        loans: [
-          { id: loanId, name: 'Auto kredit', monthlyInstallment: 280, initialRemainingAmount: 8500, dueDay: 15, isActive: true, createdAt: now },
-        ],
-        months: {
-          '2026-04': {
-            id: '2026-04',
-            incomes: [
-              { id: 'demo-inc-1', name: 'Plaća', amount: 2500, isFixed: true, isActive: true, monthId: '2026-04', createdAt: now },
-            ],
-            expenses: [
-              { id: 'demo-exp-1', name: 'Namirnice', amount: 320, categoryId: catHrana.id, date: '2026-04-03', paymentMethod: 'card', monthId: '2026-04', createdAt: now },
-              { id: 'demo-exp-2', name: 'Odjeća', amount: 89, categoryId: catShopping.id, date: '2026-04-06', paymentMethod: 'card', monthId: '2026-04', createdAt: now },
-              { id: 'demo-exp-3', name: 'Kozmetika', amount: 45, categoryId: catLjepota.id, date: '2026-04-08', paymentMethod: 'cash', monthId: '2026-04', createdAt: now },
-              { id: 'demo-exp-4', name: 'Restoran', amount: 67, categoryId: catZabava.id, date: '2026-04-11', paymentMethod: 'card', monthId: '2026-04', createdAt: now },
-            ],
-            subscriptions: [
-              { id: 'demo-sub-1', name: 'Netflix', amount: 15, renewalDate: '2026-04-05', billingCycle: 'monthly', categoryId: catZabava.id, isActive: true, monthId: '2026-04', createdAt: now },
-              { id: 'demo-sub-2', name: 'Spotify', amount: 10, renewalDate: '2026-04-12', billingCycle: 'monthly', categoryId: catZabava.id, isActive: true, monthId: '2026-04', createdAt: now },
-              { id: 'demo-sub-3', name: 'Canva', amount: 15, renewalDate: '2026-04-18', billingCycle: 'monthly', categoryId: catOstalo.id, isActive: true, monthId: '2026-04', createdAt: now },
-            ],
-            bills: [
-              { id: 'demo-bill-1', name: 'Stanarina', expectedAmount: 750, isFixed: true, dueDate: '2026-04-01', isPaid: true, paidDate: '2026-04-01', actualAmount: 750, categoryId: catStan.id, monthId: '2026-04', createdAt: now },
-              { id: 'demo-bill-2', name: 'Struja', expectedAmount: 85, isFixed: true, dueDate: '2026-04-10', isPaid: true, paidDate: '2026-04-10', actualAmount: 85, categoryId: catRezije.id, monthId: '2026-04', createdAt: now },
-              { id: 'demo-bill-3', name: 'Internet', expectedAmount: 35, isFixed: true, dueDate: '2026-04-20', isPaid: false, paidDate: '', actualAmount: '', categoryId: catRezije.id, monthId: '2026-04', createdAt: now },
-            ],
-            categoryBudgets: [
-              { id: 'demo-bud-1', categoryId: catHrana.id, amount: 400, monthId: '2026-04' },
-              { id: 'demo-bud-2', categoryId: catShopping.id, amount: 150, monthId: '2026-04' },
-              { id: 'demo-bud-3', categoryId: catZabava.id, amount: 120, monthId: '2026-04' },
-              { id: 'demo-bud-4', categoryId: catLjepota.id, amount: 60, monthId: '2026-04' },
-            ],
-            savingsContributions: [
-              { id: 'demo-sav-1', goalId: 'demo-goal-odmor', depositedAmount: 400, isDeposited: true, monthId: '2026-04', createdAt: now },
-            ],
-            loanPayments: [
-              { id: 'demo-lp-1', loanId: loanId, monthId: '2026-04', expectedInstallment: 280, actualInstallment: 280, isPaid: true, paidDate: '2026-04-15', createdAt: now },
-            ],
-            createdAt: now,
-            updatedAt: now,
-          },
-        },
-      });
-    }
-
     function initAppState() {
       const loaded = loadAppData();
       if (loaded) {
@@ -1177,10 +1299,16 @@
         return loaded;
       }
 
-      const initial = buildDemoState();
+      const initial = normalizeAppData(structuredClone(DEMO_DATA));
       ensureMonthExists(initial, initial.currentMonth);
       saveAppData(initial, false);
       return initial;
+    }
+
+    function resetToDemo() {
+      if (!confirm('Resetirati na demo podatke? Sve što si upisala bit će obrisano.')) return;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(DEMO_DATA));
+      location.reload();
     }
 
     function saveAppData(appState = state, toast = true) {
@@ -1555,6 +1683,7 @@
             <button class="icon-btn" data-action="next-month">›</button>
           </div>
           <div class="top-meta">
+            <button class="btn secondary" onclick="resetToDemo()" style="font-size:0.85rem;padding:6px 14px;">↺ Reset podataka</button>
             <div class="pill"><strong>${state.settings.currency}</strong></div>
             <div class="pill">${state.ui.autosaveStatus}</div>
           </div>
@@ -1869,7 +1998,119 @@
         ${renderMobileSectionAnchor()}<div class="toolbar"><div class="section-title"><h2>Statistika</h2><p>Usporedi mjesece i primijeti što raste, pada ili se poboljšava.</p></div></div>
         <div class="card"><div class="filters"><select data-action="compare-a">${monthIds.map(id => `<option value="${id}" ${a === id ? 'selected' : ''}>${capitalize(monthLabel(id))}</option>`).join('')}</select><select data-action="compare-b">${monthIds.map(id => `<option value="${id}" ${b === id ? 'selected' : ''}>${capitalize(monthLabel(id))}</option>`).join('')}</select></div></div>
         <div class="grid-2"><div class="card"><h3>Usporedba 2 mjeseca</h3><div class="table-wrap"><table><thead><tr><th>Metrika</th><th>${capitalize(monthLabel(a))}</th><th>${capitalize(monthLabel(b))}</th></tr></thead><tbody>${compareRows.map(([label, va, vb]) => `<tr><td><strong>${label}</strong></td><td>${money(va)}</td><td>${money(vb)}</td></tr>`).join('')}<tr><td><strong>Top kategorija</strong></td><td>${catA ? `${catA.name} · ${money(catA.amount)}` : '—'}</td><td>${catB ? `${catB.name} · ${money(catB.amount)}` : '—'}</td></tr></tbody></table></div></div><div class="card"><h3>Kratki zaključci</h3><div class="summary-list">${comparisonInsights(a, b).map(t => `<div class="summary-item"><div class="dot"></div><div>${t}</div></div>`).join('')}</div></div></div>
+        ${renderYearlyOverview()}
+        ${renderCategoryTrends()}
+        ${renderSmartInsights()}
       `;
+    }
+
+    function renderYearlyOverview() {
+      const filledMonths = Object.keys(state.months).sort().filter(id => monthHasMeaningfulData(id));
+      if (filledMonths.length < 2) return `<div class="card">${emptyState('Premalo podataka za pregled.', 'Upiši više od jednog mjeseca i ovdje će se pojaviti tvoj godišnji pregled.')}</div>`;
+      let totalIncome = 0, totalExpenses = 0, totalSavings = 0, totalLoans = 0;
+      filledMonths.forEach(id => {
+        const t = monthTotals(id);
+        totalIncome += t.income;
+        totalExpenses += t.totalExpenses;
+        totalSavings += t.savingsThisMonth;
+        totalLoans += t.paidLoans;
+      });
+      const avgExpenses = totalExpenses / filledMonths.length;
+      return `<div class="card"><h3>Pregled do sada</h3><p class="muted">Tvoj pregled za ${filledMonths.length} upisanih mjeseci</p><div class="grid-2" style="margin-top:14px;"><div><div class="stat-label">Ukupni prihodi</div><div class="stat-value">${money(totalIncome)}</div></div><div><div class="stat-label">Ukupni rashodi</div><div class="stat-value">${money(totalExpenses)}</div></div><div><div class="stat-label">Ukupno ušteđeno</div><div class="stat-value">${money(totalSavings)}</div></div><div><div class="stat-label">Otplaćeno po kreditima</div><div class="stat-value">${money(totalLoans)}</div></div><div><div class="stat-label">Prosječni mj. rashodi</div><div class="stat-value">${money(avgExpenses)}</div></div><div><div class="stat-label">Upisanih mjeseci</div><div class="stat-value">${filledMonths.length}</div></div></div></div>`;
+    }
+
+    function renderCategoryTrends() {
+      const filledMonths = Object.keys(state.months).sort().filter(id => monthHasMeaningfulData(id));
+      if (filledMonths.length < 2) return '';
+      const catTotals = new Map();
+      const catMonthCounts = new Map();
+      const catMonthAmounts = new Map();
+      state.categories.forEach(cat => {
+        let total = 0, monthCount = 0;
+        const amounts = [];
+        filledMonths.forEach(id => {
+          const spend = categorySpend(id, cat.id);
+          amounts.push({ monthId: id, amount: spend });
+          if (spend > 0) { total += spend; monthCount++; }
+        });
+        if (monthCount >= 2) {
+          catTotals.set(cat.id, total);
+          catMonthCounts.set(cat.id, monthCount);
+          catMonthAmounts.set(cat.id, amounts);
+        }
+      });
+      const sorted = [...catTotals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
+      if (!sorted.length) return '';
+      return `<div class="card"><h3>Trendovi po kategorijama</h3>${sorted.map(([catId]) => {
+        const cat = state.categories.find(c => c.id === catId);
+        const amounts = catMonthAmounts.get(catId);
+        const maxAmount = Math.max(...amounts.map(a => a.amount));
+        const lastAmount = amounts[amounts.length - 1].amount;
+        return `<div style="margin-bottom:16px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><strong>${cat ? cat.name : catId}</strong><span class="muted">${money(lastAmount)}</span></div><div style="display:flex;gap:3px;align-items:flex-end;height:24px;">${amounts.map(a => {
+          const pct = maxAmount > 0 ? Math.max(4, (a.amount / maxAmount) * 100) : 4;
+          return `<div title="${capitalize(monthLabel(a.monthId))}: ${money(a.amount)}" style="flex:1;height:${a.amount > 0 ? pct : 4}%;background:${a.amount > 0 ? 'var(--mauve)' : 'var(--panel)'};border-radius:3px;min-width:6px;"></div>`;
+        }).join('')}</div></div>`;
+      }).join('')}</div>`;
+    }
+
+    function yearlyInsights(filledMonths) {
+      const items = [];
+      // 1. PROBIJANJE BUDŽETA
+      state.categories.forEach(cat => {
+        let consecutive = 0, maxConsecutive = 0;
+        filledMonths.forEach(id => {
+          const spend = categorySpend(id, cat.id);
+          const budget = getBudgetForCategory(id, cat.id);
+          if (budget > 0 && spend > budget) { consecutive++; maxConsecutive = Math.max(maxConsecutive, consecutive); }
+          else { consecutive = 0; }
+        });
+        if (maxConsecutive >= 2) items.push({ tone: 'warn', text: `${cat.name} je ${maxConsecutive} puta zaredom izašla iz budžeta — razmisli o povećanju planiranog iznosa.` });
+      });
+      // 2. KONSTANTNI VIŠAK
+      state.categories.forEach(cat => {
+        let underCount = 0;
+        filledMonths.forEach(id => {
+          const spend = categorySpend(id, cat.id);
+          const budget = getBudgetForCategory(id, cat.id);
+          if (budget > 0 && spend < budget * 0.8) underCount++;
+        });
+        if (underCount >= 3) items.push({ tone: 'sage', text: `U kategoriji ${cat.name} redovito ostaje višak — možeš taj iznos rasporediti drugdje.` });
+      });
+      // 3. TEMPO ŠTEDNJE
+      state.savingsGoals.filter(g => g.isActive !== false && g.targetMonth && g.targetAmount).forEach(goal => {
+        const saved = getGoalSavedTotal(goal.id);
+        const remaining = Math.max(0, Number(goal.targetAmount) - saved);
+        const monthsLeft = monthDistanceInclusive(state.currentMonth, goal.targetMonth);
+        if (remaining <= 0 || monthsLeft <= 0) return;
+        const neededPerMonth = remaining / monthsLeft;
+        const recentMonths = filledMonths.slice(-2);
+        if (recentMonths.length < 2) return;
+        let recentTotal = 0;
+        recentMonths.forEach(id => {
+          const month = state.months[id];
+          if (month) month.savingsContributions.filter(c => c.goalId === goal.id && c.isDeposited).forEach(c => { recentTotal += Number(c.depositedAmount || 0); });
+        });
+        const avgDeposit = recentTotal / recentMonths.length;
+        if (avgDeposit < neededPerMonth * 0.8) items.push({ tone: 'warn', text: `Za cilj '${goal.name}' kaskaš za planom — trebaš ${money(neededPerMonth)}/mj, uplaćuješ prosjek ${money(avgDeposit)}/mj.` });
+      });
+      // 4. POHVALA
+      if (filledMonths.length >= 2) {
+        const last = monthTotals(filledMonths[filledMonths.length - 1]);
+        const prev = monthTotals(filledMonths[filledMonths.length - 2]);
+        if (last.totalExpenses < prev.totalExpenses) {
+          const diff = prev.totalExpenses - last.totalExpenses;
+          items.push({ tone: 'sage', text: `U ${monthLabel(filledMonths[filledMonths.length - 1])} si smanjila rashode za ${money(diff)}. Dobro!` });
+        }
+      }
+      return items;
+    }
+
+    function renderSmartInsights() {
+      const filledMonths = Object.keys(state.months).sort().filter(id => monthHasMeaningfulData(id));
+      if (filledMonths.length < 2) return '';
+      const insights = yearlyInsights(filledMonths);
+      if (!insights.length) return `<div class="card"><h3>Uvidi</h3><div class="summary-list"><div class="summary-item"><div class="dot"></div><div>Upiši još koji mjesec i ovdje će se pojaviti osobni uvidi o tvojoj potrošnji.</div></div></div></div>`;
+      return `<div class="card"><h3>Uvidi</h3><div class="summary-list">${insights.map(i => `<div class="summary-item"><div class="dot ${i.tone}"></div><div>${i.text}</div></div>`).join('')}</div></div>`;
     }
 
     function comparisonInsights(a, b) {
@@ -2284,12 +2525,12 @@
     function initOnboarding() {
       const overlay = document.getElementById('onboardingOverlay');
       if (!overlay) return;
-      const seen = localStorage.getItem('planella-demo-onboarded-v1');
+      const seen = localStorage.getItem('planella-onboarded-v1');
       if (!seen) {
         overlay.classList.remove('hidden');
         document.getElementById('onboardingDismiss').addEventListener('click', function() {
           overlay.classList.add('hidden');
-          localStorage.setItem('planella-demo-onboarded-v1', '1');
+          localStorage.setItem('planella-onboarded-v1', '1');
         });
       }
     }
